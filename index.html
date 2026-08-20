@@ -1,0 +1,2626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Robotics Crash Course — Aerolab · 1 Week</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap');
+:root{
+  --bg:#07090f;--sf:#0e1420;--sf2:#131b2a;--sf3:#1a2438;--br:#1e2a40;--br2:#243552;
+  --ye:#ffe033;--yb:rgba(255,224,51,.08);--ybr:rgba(255,224,51,.28);
+  --or:#ff8c33;--ob:rgba(255,140,51,.08);--obr:rgba(255,140,51,.28);
+  --pk:#ff4da6;--pb:rgba(255,77,166,.08);--pbr:rgba(255,77,166,.28);
+  --te:#00e5b0;--tb:rgba(0,229,176,.08);--tbr:rgba(0,229,176,.28);
+  --bl:#4a9eff;--bb:rgba(74,158,255,.08);--bbr:rgba(74,158,255,.28);
+  --pu:#c084fc;--pub:rgba(192,132,252,.08);--pubr:rgba(192,132,252,.28);
+  --gn:#22c55e;--gnb:rgba(34,197,94,.08);--gnbr:rgba(34,197,94,.28);
+  --re:#ff5e5e;--rb:rgba(255,94,94,.08);--rbr:rgba(255,94,94,.28);
+  --tx:#edf2ff;--mt:#5a6a88;
+  --mo:'Space Mono',monospace;--fn:'Nunito',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--tx);font-family:var(--fn);font-size:15px;line-height:1.6;overflow-x:hidden;}
+
+/* HERO */
+#hero{position:relative;padding:44px 24px 32px;text-align:center;overflow:hidden;border-bottom:1px solid var(--br);}
+#hero::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 55% at 50% -5%,rgba(255,224,51,.07) 0%,transparent 65%),
+             radial-gradient(ellipse 50% 35% at 80% 90%,rgba(255,77,166,.04) 0%,transparent 60%);
+  pointer-events:none;}
+.hbadge{display:inline-flex;align-items:center;gap:7px;background:var(--yb);border:1px solid rgba(255,224,51,.3);
+  border-radius:30px;padding:5px 14px;font-size:11px;font-weight:800;color:var(--ye);
+  text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px;}
+.rkt{animation:rk 2s ease-in-out infinite;display:inline-block;}
+@keyframes rk{0%,100%{transform:rotate(-8deg);}50%{transform:rotate(8deg);}}
+h1.ht{font-size:clamp(24px,6vw,44px);font-weight:900;line-height:1.05;letter-spacing:-.03em;margin-bottom:7px;}
+.hl1{display:block;color:var(--ye);}
+.hl2{display:block;background:linear-gradient(90deg,var(--or),var(--pk));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hsub{font-size:14px;color:var(--mt);max-width:500px;margin:0 auto 16px;font-weight:700;}
+.hstats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;}
+.hst{background:var(--sf);border:1px solid var(--br);border-radius:10px;padding:8px 14px;text-align:center;}
+.hst-n{font-size:20px;font-weight:900;color:var(--ye);}
+.hst-l{font-size:9px;color:var(--mt);font-weight:700;text-transform:uppercase;letter-spacing:.06em;}
+
+/* DAY TABS */
+#daynav{position:sticky;top:0;z-index:100;background:rgba(7,9,15,.97);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--br);display:flex;gap:2px;padding:0 10px;overflow-x:auto;}
+#daynav::-webkit-scrollbar{display:none;}
+.dnb{padding:11px 11px;font-size:11.5px;font-weight:800;color:var(--mt);background:none;border:none;
+  cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s;font-family:var(--fn);}
+.dnb:hover{color:var(--tx);}
+.dnb.on{color:var(--dc,var(--ye));border-bottom-color:var(--dc,var(--ye));}
+
+/* TOPIC TABS inside each day */
+.topic-nav{display:flex;gap:7px;flex-wrap:wrap;padding:14px 0 2px;}
+.tnb{padding:6px 13px;font-size:11px;font-weight:800;color:var(--mt);background:var(--sf);
+  border:1px solid var(--br);border-radius:20px;cursor:pointer;
+  transition:all .15s;font-family:var(--fn);}
+.tnb:hover{color:var(--tx);border-color:var(--br2);}
+.tnb.on{background:var(--tb2,var(--yb));border-color:var(--tbr2,var(--ybr));color:var(--tc,var(--ye));}
+
+/* CONTENT */
+#ct{max-width:940px;margin:0 auto;padding:0 18px 80px;}
+.dsec{display:none;}
+.dsec.on{display:block;}
+.tsec{display:none;animation:fu .22s ease;}
+.tsec.on{display:block;}
+@keyframes fu{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* DAY HEADER */
+.dayh{padding:20px 0 10px;}
+.day-ey{display:inline-flex;align-items:center;gap:7px;border-radius:6px;padding:3px 11px;
+  font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;margin-bottom:7px;border:1px solid;
+  background:var(--db,var(--yb));border-color:var(--dbr,var(--ybr));color:var(--dc,var(--ye));}
+.day-ic{font-size:22px;margin-bottom:4px;}
+.day-ti{font-size:clamp(19px,4vw,28px);font-weight:900;letter-spacing:-.02em;margin-bottom:4px;color:var(--dc,var(--ye));}
+.day-de{font-size:13px;color:var(--mt);font-weight:700;line-height:1.7;max-width:680px;}
+.day-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.day-badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;
+  padding:3px 10px;border-radius:5px;background:var(--sf2);border:1px solid var(--br);color:var(--mt);}
+
+/* TOPIC PANEL HEADER */
+.topic-head{display:flex;align-items:center;gap:10px;padding:14px 0 5px;border-bottom:1px solid var(--br);margin-bottom:13px;}
+.topic-icon{font-size:20px;}
+.topic-info{flex:1;}
+.topic-title{font-size:16px;font-weight:900;color:var(--tx);}
+.topic-sub{font-size:11.5px;color:var(--mt);font-weight:700;}
+.topic-dur{font-size:10px;font-weight:700;background:var(--db,var(--yb));border:1px solid var(--dbr,var(--ybr));
+  color:var(--dc,var(--ye));border-radius:20px;padding:3px 11px;flex-shrink:0;}
+
+/* INTRO BOX */
+.intro{border-radius:13px;padding:14px 17px;margin-bottom:13px;border:2px solid var(--dbr,var(--ybr));
+  background:var(--db,var(--yb));position:relative;overflow:hidden;}
+.intro::after{content:attr(data-emoji);position:absolute;right:-4px;top:-8px;font-size:54px;opacity:.07;pointer-events:none;}
+.intro-head{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--dc,var(--ye));margin-bottom:6px;}
+.intro p{font-size:13.5px;line-height:1.8;font-weight:600;color:#b8c4dc;margin-bottom:5px;}
+.intro p:last-child{margin-bottom:0;}
+.intro strong{color:var(--tx);}
+.intro code{font-family:var(--mo);font-size:12px;background:#0a0e18;padding:1px 5px;border-radius:3px;color:#9ee0c5;}
+
+/* CONCEPT */
+.concept{background:var(--sf);border:1px solid var(--br);border-radius:14px;overflow:hidden;margin-bottom:11px;transition:border-color .2s;}
+.concept:hover{border-color:var(--dbr,var(--ybr));}
+.con-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--br);background:linear-gradient(135deg,var(--sf) 0%,var(--sf2) 100%);}
+.con-icon{font-size:20px;flex-shrink:0;}
+.con-title{font-size:13.5px;font-weight:800;color:var(--tx);flex:1;}
+.con-tag{font-size:10px;font-weight:800;padding:2px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.05em;background:var(--db,var(--yb));color:var(--dc,var(--ye));border:1px solid var(--dbr,var(--ybr));}
+.con-body{padding:14px 16px;}
+.con-body p{font-size:13.5px;color:#a0b0cc;line-height:1.8;font-weight:600;margin-bottom:9px;}
+.con-body p:last-child{margin-bottom:0;}
+.con-body strong{color:var(--tx);font-weight:800;}
+.con-body code{font-family:var(--mo);font-size:12px;background:#0a0e18;padding:1px 5px;border-radius:3px;color:#9ee0c5;}
+.con-body ul,.con-body ol{padding-left:20px;margin:6px 0;}
+.con-body li{font-size:13.5px;color:#a0b0cc;line-height:1.75;font-weight:600;margin-bottom:4px;}
+.con-body li strong{color:var(--tx);}
+
+/* GRIDS */
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:9px 0;}
+.cgrid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:9px 0;}
+@media(max-width:580px){.cgrid3{grid-template-columns:1fr 1fr;}.cgrid{grid-template-columns:1fr;}}
+.card{background:var(--sf2);border:1px solid var(--br);border-radius:10px;padding:11px 13px;}
+.card-ti{font-size:13px;font-weight:800;color:var(--tx);margin-bottom:4px;}
+.card-bo{font-size:12.5px;color:var(--mt);line-height:1.65;font-weight:600;}
+
+/* CODE BLOCK */
+.cw{background:#050810;border:1px solid var(--br);border-radius:11px;overflow:hidden;margin:10px 0;}
+.ct2{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;background:#080c18;border-bottom:1px solid var(--br);}
+.cdts{display:flex;gap:5px;}
+.cdts span{width:8px;height:8px;border-radius:50%;}
+.cfn{font-size:10.5px;color:var(--mt);font-family:var(--mo);}
+.cpb{font-size:11px;font-weight:700;color:var(--mt);background:none;border:1px solid var(--br);border-radius:4px;padding:2px 9px;cursor:pointer;font-family:var(--fn);transition:all .15s;}
+.cpb:hover{color:var(--ye);border-color:var(--ye);}
+pre{padding:13px;overflow-x:auto;font-family:var(--mo);font-size:12px;line-height:1.8;}
+.cm{color:#2e3f5c;}.ck{color:#c084fc;}.cf{color:#22c55e;}.cn{color:#fbbf24;}.cs{color:#f87171;}.ci{color:#60a5fa;}
+
+/* TRY IT */
+.try-it{border-radius:11px;padding:14px 17px;margin:11px 0;border:2px dashed var(--dbr,var(--ybr));background:var(--db,var(--yb));}
+.ti-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.ti-ic{font-size:18px;}
+.ti-ti{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--dc,var(--ye));}
+.ti-body{font-size:13.5px;line-height:1.8;font-weight:600;color:#a0b0cc;}
+.ti-body ol,.ti-body ul{padding-left:20px;margin-top:6px;}
+.ti-body li{margin-bottom:5px;}
+.ti-body strong{color:var(--tx);}
+.ti-body code{font-family:var(--mo);font-size:12px;background:#0a0e18;padding:1px 5px;border-radius:3px;color:#9ee0c5;}
+
+/* FACT STRIP */
+.fact-strip{display:flex;flex-direction:column;gap:7px;margin:10px 0;}
+.fact{border-radius:9px;padding:10px 14px;font-size:13px;line-height:1.75;border:1px solid;font-weight:600;}
+.fact strong{font-weight:800;}
+.fact code{font-family:var(--mo);font-size:11px;background:rgba(0,0,0,.3);padding:1px 5px;border-radius:3px;}
+.f-ye{background:var(--yb);border-color:var(--ybr);color:#fef5aa;}
+.f-or{background:var(--ob);border-color:var(--obr);color:#ffd6aa;}
+.f-pk{background:var(--pb);border-color:var(--pbr);color:#ffc2e0;}
+.f-te{background:var(--tb);border-color:var(--tbr);color:#aafff0;}
+.f-bl{background:var(--bb);border-color:var(--bbr);color:#c0d8ff;}
+.f-pu{background:var(--pub);border-color:var(--pubr);color:#e4c8ff;}
+.f-gn{background:var(--gnb);border-color:var(--gnbr);color:#bbf7d0;}
+.f-re{background:var(--rb);border-color:var(--rbr);color:#fca5a5;}
+
+/* HIGHLIGHT */
+.hl{border-radius:9px;padding:10px 14px;margin:8px 0;font-size:13px;line-height:1.75;border:1px solid;font-weight:600;}
+.hl strong{font-weight:800;}
+.hl code{font-family:var(--mo);font-size:11px;background:rgba(0,0,0,.3);padding:1px 5px;border-radius:3px;}
+.hl-ye{background:var(--yb);border-color:var(--ybr);color:#fef5aa;}
+.hl-te{background:var(--tb);border-color:var(--tbr);color:#aafff0;}
+.hl-or{background:var(--ob);border-color:var(--obr);color:#ffd6aa;}
+.hl-bl{background:var(--bb);border-color:var(--bbr);color:#c0d8ff;}
+.hl-gn{background:var(--gnb);border-color:var(--gnbr);color:#bbf7d0;}
+.hl-re{background:var(--rb);border-color:var(--rbr);color:#fca5a5;}
+
+/* TABLE */
+table.t{width:100%;border-collapse:collapse;font-size:12.5px;margin:9px 0;border-radius:10px;overflow:hidden;}
+table.t th{background:var(--sf2);color:var(--mt);font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:8px 11px;text-align:left;border-bottom:1px solid var(--br);font-weight:800;}
+table.t td{padding:8px 11px;border-bottom:1px solid var(--br);color:#a0b0cc;font-weight:600;vertical-align:top;}
+table.t td:first-child{color:var(--tx);font-weight:800;}
+table.t tr:last-child td{border-bottom:none;}
+table.t tr:hover td{background:rgba(255,255,255,.02);}
+
+/* QUESTIONS */
+.qs{margin-top:18px;}
+.q-lbl{font-size:11px;font-weight:800;color:var(--mt);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.q-lbl::after{content:'';flex:1;height:1px;background:var(--br);}
+.q{background:var(--sf2);border:1px solid var(--br);border-radius:9px;padding:10px 35px 10px 14px;margin-bottom:6px;font-size:13.5px;font-weight:700;color:var(--tx);line-height:1.6;position:relative;}
+.q::after{content:'💭';position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:14px;}
+.qn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:10px;font-weight:800;margin-right:7px;background:var(--db,var(--yb));color:var(--dc,var(--ye));}
+
+/* STEPS */
+.steps{list-style:none;padding:0;}
+.steps li{display:flex;gap:11px;padding:7px 0;border-bottom:1px solid var(--br);font-size:13px;color:#a0b0cc;align-items:flex-start;font-weight:600;}
+.steps li:last-child{border-bottom:none;}
+.sn{min-width:21px;height:21px;border-radius:50%;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;flex-shrink:0;background:var(--db,var(--yb));color:var(--dc,var(--ye));}
+.steps li strong{color:var(--tx);}
+
+/* ROADMAP STRIP */
+.roadmap{display:flex;gap:0;margin:12px 0;overflow-x:auto;border-radius:12px;border:1px solid var(--br);overflow:hidden;}
+.rm-item{flex:1;min-width:100px;padding:12px 10px;text-align:center;border-right:1px solid var(--br);position:relative;}
+.rm-item:last-child{border-right:none;}
+.rm-day{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--mt);margin-bottom:3px;}
+.rm-topic{font-size:11.5px;font-weight:800;line-height:1.3;}
+.rm-ic{font-size:18px;margin-bottom:4px;}
+.rm-item.active{background:var(--sf2);}
+
+/* IOT STACK */
+.iot-stack{display:flex;flex-direction:column;gap:4px;margin:10px 0;}
+.il{border:1px solid;border-radius:9px;padding:10px 14px;display:flex;align-items:center;gap:11px;transition:transform .15s;}
+.il:hover{transform:translateX(2px);}
+.il-ic{font-size:18px;flex-shrink:0;}
+.il-n{font-size:12px;font-weight:800;letter-spacing:.04em;margin-bottom:1px;}
+.il-d{font-size:11.5px;opacity:.8;font-weight:600;}
+.il-a{text-align:center;color:var(--mt);font-size:14px;}
+.il-1{background:var(--tb);border-color:var(--tbr);} .il-1 .il-n{color:var(--te);}
+.il-2{background:var(--bb);border-color:var(--bbr);} .il-2 .il-n{color:var(--bl);}
+.il-3{background:var(--ob);border-color:var(--obr);} .il-3 .il-n{color:var(--or);}
+.il-4{background:var(--pub);border-color:var(--pubr);} .il-4 .il-n{color:var(--pu);}
+
+hr.d{border:none;border-top:1px solid var(--br);margin:16px 0;}
+
+/* DAY COLOUR SYSTEM */
+.d1{--dc:var(--ye);--db:var(--yb);--dbr:var(--ybr);--tc:var(--ye);--tb2:var(--yb);--tbr2:var(--ybr);}
+.d2{--dc:var(--or);--db:var(--ob);--dbr:var(--obr);--tc:var(--or);--tb2:var(--ob);--tbr2:var(--obr);}
+.d3{--dc:var(--pk);--db:var(--pb);--dbr:var(--pbr);--tc:var(--pk);--tb2:var(--pb);--tbr2:var(--pbr);}
+.d4{--dc:var(--te);--db:var(--tb);--dbr:var(--tbr);--tc:var(--te);--tb2:var(--tb);--tbr2:var(--tbr);}
+.d5{--dc:var(--bl);--db:var(--bb);--dbr:var(--bbr);--tc:var(--bl);--tb2:var(--bb);--tbr2:var(--bbr);}
+.d6{--dc:var(--pu);--db:var(--pub);--dbr:var(--pubr);--tc:var(--pu);--tb2:var(--pub);--tbr2:var(--pubr);}
+.d7{--dc:var(--gn);--db:var(--gnb);--dbr:var(--gnbr);--tc:var(--gn);--tb2:var(--gnb);--tbr2:var(--gnbr);}
+
+/* ═══ CANVAS ANIMATION WRAPPERS ═══ */
+.anim-wrap{border-radius:13px;overflow:hidden;margin:12px 0;border:1px solid var(--br);}
+.anim-wrap canvas{display:block;width:100%;height:auto;background:#050810;}
+.anim-label{display:block;padding:5px 12px 4px;background:#080e1c;border-bottom:1px solid var(--br);font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:rgba(90,106,136,.8);font-family:'Space Mono',monospace;}
+.anim-label b{color:var(--dc,var(--ye));}
+</style>
+</head>
+<body>
+
+<header id="hero">
+  <div class="hbadge"><span class="rkt">🚀</span>Aerolab · 1-Week Crash Course · ₹7,500</div>
+  <h1 class="ht"><span class="hl1">Robotics &amp; Coding</span><span class="hl2">Crash Course</span></h1>
+  <p class="hsub">7 days. 7 big topics. Build real circuits, write real code, connect to the internet — and leave with a working robot. Zero experience needed. 🤖⚡</p>
+  <div class="hstats">
+    <div class="hst"><div class="hst-n">7</div><div class="hst-l">Days</div></div>
+    <div class="hst"><div class="hst-n">3hrs</div><div class="hst-l">Per Day</div></div>
+    <div class="hst"><div class="hst-n">7</div><div class="hst-l">Topics</div></div>
+    <div class="hst"><div class="hst-n">7</div><div class="hst-l">Projects</div></div>
+    <div class="hst"><div class="hst-n">Ages</div><div class="hst-l">10–14</div></div>
+    <div class="hst"><div class="hst-n">₹7,500</div><div class="hst-l">Fee</div></div>
+  </div>
+</header>
+
+<!-- WEEK ROADMAP -->
+<div style="max-width:940px;margin:0 auto;padding:16px 18px 0;">
+  <div class="roadmap">
+    <div class="rm-item d1"><div class="rm-ic">⚡</div><div class="rm-day">Day 1</div><div class="rm-topic" style="color:var(--ye);">Electronics &amp; Arduino</div></div>
+    <div class="rm-item d2"><div class="rm-ic">🐍</div><div class="rm-day">Day 2</div><div class="rm-topic" style="color:var(--or);">Python Basics</div></div>
+    <div class="rm-item d3"><div class="rm-ic">📡</div><div class="rm-day">Day 3</div><div class="rm-topic" style="color:var(--pk);">Sensors &amp; Input</div></div>
+    <div class="rm-item d4"><div class="rm-ic">✋</div><div class="rm-day">Day 4</div><div class="rm-topic" style="color:var(--te);">Motors &amp; Motion</div></div>
+    <div class="rm-item d5"><div class="rm-ic">🚗</div><div class="rm-day">Day 5</div><div class="rm-topic" style="color:var(--bl);">Robot Car</div></div>
+    <div class="rm-item d6"><div class="rm-ic">🌐</div><div class="rm-day">Day 6</div><div class="rm-topic" style="color:var(--pu);">IoT &amp; WiFi</div></div>
+    <div class="rm-item d7"><div class="rm-ic">🏆</div><div class="rm-day">Day 7</div><div class="rm-topic" style="color:var(--gn);">Final Project</div></div>
+  </div>
+</div>
+
+<!-- DAY NAVIGATION -->
+<nav id="daynav">
+  <button class="dnb d1 on" onclick="showDay('d1',this)">⚡ Day 1 — Electronics</button>
+  <button class="dnb d2" onclick="showDay('d2',this)">🐍 Day 2 — Python</button>
+  <button class="dnb d3" onclick="showDay('d3',this)">📡 Day 3 — Sensors</button>
+  <button class="dnb d4" onclick="showDay('d4',this)">✋ Day 4 — Motors</button>
+  <button class="dnb d5" onclick="showDay('d5',this)">🚗 Day 5 — Robot Car</button>
+  <button class="dnb d6" onclick="showDay('d6',this)">🌐 Day 6 — IoT</button>
+  <button class="dnb d7" onclick="showDay('d7',this)">🏆 Day 7 — Project</button>
+</nav>
+
+<div id="ct">
+<!-- ══════════════════════════════════════════════
+     DAY 1 — ELECTRONICS & ARDUINO BASICS
+══════════════════════════════════════════════ -->
+<div class="dsec d1 on" id="day_d1">
+  <div class="dayh d1">
+    <div class="day-ic">⚡</div>
+    <div class="day-ey d1">Day 1 of 7</div>
+    <div class="day-ti d1">Electronics &amp; Arduino Basics</div>
+    <div class="day-de">Start from scratch — no experience needed. Learn how electricity works, build your first circuit, and write your first program that controls real hardware. By the end of today you'll have a blinking LED that YOU programmed. 🎉</div>
+    <div class="day-meta">
+      <span class="day-badge">⏱ 3 hours</span>
+      <span class="day-badge">🟢 Zero experience needed</span>
+      <span class="day-badge">🔧 Components: Arduino, LED, resistor, breadboard</span>
+    </div>
+  </div>
+
+  <div class="topic-nav d1">
+    <button class="tnb d1 on" onclick="showTopic('d1','t1',this)">⚡ Electricity</button>
+    <button class="tnb d1" onclick="showTopic('d1','t2',this)">🍞 Breadboard</button>
+    <button class="tnb d1" onclick="showTopic('d1','t3',this)">🟢 Arduino Intro</button>
+    <button class="tnb d1" onclick="showTopic('d1','t4',this)">💡 Blink Project</button>
+  </div>
+
+  <!-- T1: Electricity -->
+  <div class="tsec d1 on" id="d1_t1">
+    <div class="topic-head"><div class="topic-icon">⚡</div><div class="topic-info"><div class="topic-title">Electricity — Voltage, Current &amp; Resistance</div><div class="topic-sub">The 3 quantities that govern every circuit you'll ever build</div></div><div class="topic-dur">~40 min</div></div>
+    <div class="intro d1" data-emoji="💧">
+      <div class="intro-head">👋 Before we start</div>
+      <p>Electricity is <strong>invisible</strong> — so we use water to understand it. Think of a water pipe system: pressure pushes water through narrow or wide pipes. Electricity works exactly the same way!</p>
+      <p>Today's key formula: <strong>I = V ÷ R</strong> (Ohm's Law). You'll use this every single day in electronics.</p>
+    </div>
+
+    <!-- ANIMATION: Water pipe analogy -->
+    <div class="anim-wrap d1">
+      <div class="anim-label"><b>LIVE ANIMATION</b> · Water-Pipe = Electricity Analogy</div>
+      <canvas id="anim_water" width="860" height="240"></canvas>
+    </div>
+
+    <div class="concept d1">
+      <div class="con-head"><span class="con-icon">💧</span><span class="con-title">The Water-Pipe Analogy</span><span class="con-tag">Core Idea</span></div>
+      <div class="con-body">
+        <table class="t">
+          <tr><th>Water world</th><th>Electricity world</th><th>Unit</th><th>Simple definition</th></tr>
+          <tr><td>Water pressure</td><td><strong>Voltage (V)</strong></td><td>Volts</td><td>Force that pushes electrons through a wire</td></tr>
+          <tr><td>Flow rate</td><td><strong>Current (I)</strong></td><td>Amps (A)</td><td>How many electrons pass per second</td></tr>
+          <tr><td>Narrow pipe</td><td><strong>Resistance (R)</strong></td><td>Ohms (Ω)</td><td>How much a component slows current</td></tr>
+          <tr><td>Water pump</td><td><strong>Battery</strong></td><td>—</td><td>Creates the pressure to drive everything</td></tr>
+          <tr><td>Waterwheel</td><td><strong>LED / Motor</strong></td><td>—</td><td>Uses the energy to do something useful</td></tr>
+        </table>
+        <div class="hl hl-ye"><strong>Ohm's Law — memorise this forever:</strong> &nbsp; <code>I = V ÷ R</code><br>
+        Example: 5V battery ÷ 220Ω resistor = 0.023A = <strong>23mA</strong> — perfect for an LED!<br>
+        To find resistor: <code>R = V ÷ I</code> &nbsp;→&nbsp; 5 ÷ 0.020 = 250Ω (use 220Ω)</div>
+      </div>
+    </div>
+
+    <!-- ANIMATION: Ohm's Law interactive slider -->
+    <div class="anim-wrap d1">
+      <div class="anim-label"><b>INTERACTIVE</b> · Drag slider → See Ohm's Law change</div>
+      <canvas id="anim_ohm" width="860" height="200"></canvas>
+    </div>
+
+    <div class="try-it d1">
+      <div class="ti-head"><span class="ti-ic">🧮</span><span class="ti-ti">Quick Maths — Try These</span></div>
+      <div class="ti-body">Calculate the current for each. Answers at the bottom!
+        <ol>
+          <li>9V battery, 330Ω resistor → I = ?</li>
+          <li>5V supply, 470Ω resistor → I = ?</li>
+          <li>3.3V pin, 100Ω resistor → I = ? (Safe? Arduino max = 40mA)</li>
+        </ol>
+        <strong>Answers:</strong> 27.3mA ✅ · 10.6mA ✅ · 33mA ✅ (safe!)
+      </div>
+    </div>
+    <div class="qs"><div class="q-lbl">Think About It</div>
+      <div class="q"><span class="qn">1</span>If you double the voltage but keep the same resistor — what happens to the current?</div>
+      <div class="q"><span class="qn">2</span>A 5V supply, 20mA target current — what resistor do you need? Use R = V ÷ I</div>
+    </div>
+  </div>
+
+  <!-- T2: Breadboard -->
+  <div class="tsec d1" id="d1_t2">
+    <div class="topic-head"><div class="topic-icon">🍞</div><div class="topic-info"><div class="topic-title">Breadboard — Build Without Soldering</div><div class="topic-sub">How holes connect · Power rails · Wiring your first LED</div></div><div class="topic-dur">~35 min</div></div>
+    <div class="intro d1" data-emoji="🔴">
+      <div class="intro-head">👋 What is a breadboard?</div>
+      <p>A breadboard lets you build circuits <strong>without soldering</strong> — just push component legs into the holes. Inside, rows of holes are connected horizontally. The two long strips at the sides are power rails (+ and −).</p>
+      <p>Golden rule: <strong>Never connect the battery until you've checked the whole circuit!</strong></p>
+    </div>
+
+    <!-- ANIMATION: Breadboard connection map -->
+    <div class="anim-wrap d1">
+      <div class="anim-label"><b>LIVE ANIMATION</b> · Inside a Breadboard — Where current flows</div>
+      <canvas id="anim_breadboard" width="860" height="260"></canvas>
+    </div>
+
+    <div class="concept d1">
+      <div class="con-head"><span class="con-icon">🔌</span><span class="con-title">Breadboard Internal Connections</span><span class="con-tag">Must Know</span></div>
+      <div class="con-body">
+        <div class="cgrid">
+          <div class="card"><div class="card-ti">Horizontal rows (A–E, F–J)</div><div class="card-bo">Each row of 5 holes is connected internally. Components spanning two different rows make a connection. BOTH legs in same row = no circuit.</div></div>
+          <div class="card"><div class="card-ti">Power rails (long strips)</div><div class="card-bo">Two long vertical strips: red (+) and blue/black (−). Connect battery + to red rail, battery − to blue rail. Use these to distribute power.</div></div>
+        </div>
+        <div class="hl hl-ye"><strong>LED circuit wiring order:</strong><br>
+          Battery (+) → Red rail → Resistor (220Ω) → LED long leg (+) → LED short leg (−) → Blue rail → Battery (−)</div>
+        <div class="fact-strip">
+          <div class="fact f-ye"><strong>Long leg = Anode (+)</strong> — connects toward positive/resistor side</div>
+          <div class="fact f-re"><strong>Short leg = Cathode (−)</strong> — connects toward negative/GND side</div>
+          <div class="fact f-or">If LED doesn't light: first check — <strong>is it backwards?</strong> Flip it and try again.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANIMATION: LED circuit current flow -->
+    <div class="anim-wrap d1">
+      <div class="anim-label"><b>LIVE ANIMATION</b> · LED Circuit — Current flowing through components</div>
+      <canvas id="anim_led_circuit" width="860" height="220"></canvas>
+    </div>
+
+    <div class="try-it d1">
+      <div class="ti-head"><span class="ti-ic">🔴</span><span class="ti-ti">Build It: LED + Resistor Circuit</span></div>
+      <div class="ti-body">
+        <ol class="steps">
+          <li><span class="sn">1</span><span>Connect red wire: Battery (+) → breadboard red power rail</span></li>
+          <li><span class="sn">2</span><span>Place 220Ω resistor: one leg in red rail, other leg in row 10</span></li>
+          <li><span class="sn">3</span><span>LED <strong>long leg</strong> in row 10 (same hole as resistor end), <strong>short leg</strong> in row 12</span></li>
+          <li><span class="sn">4</span><span>Wire from row 12 to blue (−) power rail</span></li>
+          <li><span class="sn">5</span><span>Connect black wire: Battery (−) → blue rail</span></li>
+          <li><span class="sn">6</span><span><strong>Check everything. Then connect battery. LED should light up! 🎉</strong></span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="qs"><div class="q-lbl">Think About It</div>
+      <div class="q"><span class="qn">1</span>Your LED doesn't light up. Name 3 possible causes and how you'd test each.</div>
+      <div class="q"><span class="qn">2</span>Why do we put a resistor in series with the LED? What happens without it?</div>
+    </div>
+  </div>
+
+  <!-- T3: Arduino Intro -->
+  <div class="tsec d1" id="d1_t3">
+    <div class="topic-head"><div class="topic-icon">🟢</div><div class="topic-info"><div class="topic-title">Arduino — The Robot Brain</div><div class="topic-sub">What it is · setup() and loop() · IDE walkthrough · Pin types</div></div><div class="topic-dur">~40 min</div></div>
+    <div class="intro d1" data-emoji="🧠">
+      <div class="intro-head">👋 What is Arduino?</div>
+      <p>An Arduino is a <strong>microcontroller board</strong> — a tiny computer that runs one program forever. It's the THINK part of every robot. Connect sensors (SENSE) to its input pins, and actuators like LEDs and motors (ACT) to its output pins.</p>
+      <p>We use the <strong>Arduino UNO R4 WiFi</strong> — it has everything: digital pins, analog pins, built-in LED, and WiFi for IoT!</p>
+    </div>
+
+    <!-- ANIMATION: Sense → Think → Act loop -->
+    <div class="anim-wrap d1">
+      <div class="anim-label"><b>LIVE ANIMATION</b> · Sense → Think → Act — The Robot Brain Loop</div>
+      <canvas id="anim_sta" width="860" height="200"></canvas>
+    </div>
+
+    <div class="concept d1">
+      <div class="con-head"><span class="con-icon">⚙️</span><span class="con-title">setup() and loop() — The Two Functions</span><span class="con-tag">Foundation</span></div>
+      <div class="con-body">
+        <div class="cgrid">
+          <div class="card"><div class="card-ti">void setup()</div><div class="card-bo">Runs <strong>ONCE</strong> when board powers on. Use it to configure pin modes, start Serial, and initialise sensors. Like a chef's prep before service.</div></div>
+          <div class="card"><div class="card-ti">void loop()</div><div class="card-bo">Runs <strong>FOREVER</strong> in a cycle. This is where your robot logic lives — read sensors, decide, act. Repeats thousands of times per second.</div></div>
+        </div>
+
+        <!-- ANIMATION: setup() once, loop() forever -->
+        <div class="anim-wrap d1" style="margin-top:10px;">
+          <div class="anim-label"><b>ANIMATION</b> · setup() runs once · loop() runs forever</div>
+          <canvas id="anim_setup_loop" width="860" height="180"></canvas>
+        </div>
+
+        <div class="cgrid3" style="margin-top:10px;">
+          <div class="card"><div class="card-ti">Digital Pins (0–13)</div><div class="card-bo">HIGH (5V) or LOW (0V). Control LEDs, read buttons. Use pinMode(), digitalWrite(), digitalRead().</div></div>
+          <div class="card"><div class="card-ti">Analog Pins (A0–A5)</div><div class="card-bo">Read 0–5V as 0–1023. For sensors like LDR, potentiometer, soil moisture. Use analogRead().</div></div>
+          <div class="card"><div class="card-ti">PWM Pins (~)</div><div class="card-bo">Pins 3,5,6,9,10,11. Use analogWrite(0–255) for variable brightness or servo control.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- T4: Blink Project -->
+  <div class="tsec d1" id="d1_t4">
+    <div class="topic-head"><div class="topic-icon">💡</div><div class="topic-info"><div class="topic-title">Day 1 Project — Blink &amp; Breathe</div><div class="topic-sub">Upload your first program · Blink LED · PWM breathing effect</div></div><div class="topic-dur">~45 min</div></div>
+    <div class="intro d1" data-emoji="🎉">
+      <div class="intro-head">🚀 Project Time!</div>
+      <p>Time to write your first program and upload it to real hardware. Start with Blink (3 lines of code!), then level up to a breathing LED using PWM. By the end of this session you'll have programmed real hardware — the same skill used in all professional electronics work.</p>
+    </div>
+
+    <!-- ANIMATION: PWM breathing effect visual -->
+    <div class="anim-wrap d1">
+      <div class="anim-label"><b>ANIMATION</b> · PWM — analogWrite(0–255) controls brightness</div>
+      <canvas id="anim_pwm" width="860" height="200"></canvas>
+    </div>
+
+    <div class="cw">
+      <div class="ct2"><div class="cdts"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div><span class="cfn">blink.ino — Your very first program</span><button class="cpb" onclick="copyCode(this)">Copy</button></div>
+      <pre><span class="cm">// ⚡ BLINK — turns the built-in LED on and off</span>
+<span class="ck">void</span> <span class="cf">setup</span>() {
+  <span class="cf">pinMode</span>(<span class="cn">13</span>, <span class="ci">OUTPUT</span>);  <span class="cm">// pin 13 = output (LED)</span>
+}
+<span class="ck">void</span> <span class="cf">loop</span>() {
+  <span class="cf">digitalWrite</span>(<span class="cn">13</span>, <span class="ci">HIGH</span>);  <span class="cm">// LED ON</span>
+  <span class="cf">delay</span>(<span class="cn">1000</span>);               <span class="cm">// wait 1 second</span>
+  <span class="cf">digitalWrite</span>(<span class="cn">13</span>, <span class="ci">LOW</span>);   <span class="cm">// LED OFF</span>
+  <span class="cf">delay</span>(<span class="cn">1000</span>);               <span class="cm">// wait 1 second</span>
+}</pre>
+    </div>
+    <div class="cw">
+      <div class="ct2"><div class="cdts"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div><span class="cfn">breathe.ino — Breathing LED with PWM (Level Up!)</span><button class="cpb" onclick="copyCode(this)">Copy</button></div>
+      <pre><span class="cm">// 🌊 BREATHING LED — fades in and out using PWM</span>
+<span class="cm">// Connect LED + 220Ω resistor to pin 9 (~)</span>
+<span class="ck">int</span> brightness = <span class="cn">0</span>;
+<span class="ck">int</span> step = <span class="cn">5</span>;
+<span class="ck">void</span> <span class="cf">setup</span>() { <span class="cf">pinMode</span>(<span class="cn">9</span>, <span class="ci">OUTPUT</span>); }
+<span class="ck">void</span> <span class="cf">loop</span>() {
+  <span class="cf">analogWrite</span>(<span class="cn">9</span>, brightness);
+  brightness += step;
+  <span class="ck">if</span> (brightness &lt;= <span class="cn">0</span> || brightness &gt;= <span class="cn">255</span>) step = -step;
+  <span class="cf">delay</span>(<span class="cn">15</span>);
+}</pre>
+    </div>
+    <div class="try-it d1">
+      <div class="ti-head"><span class="ti-ic">🏆</span><span class="ti-ti">Day 1 Challenge</span></div>
+      <div class="ti-body">
+        <ol>
+          <li>Upload Blink. Change delay to 200ms — what happens?</li>
+          <li>Upload Breathe to pin 9 with an external LED.</li>
+          <li><strong>Bonus:</strong> Make an SOS signal — 3 short blinks, 3 long blinks, 3 short blinks.</li>
+          <li><strong>Super bonus:</strong> Connect an LDR to A0. Print its value on Serial Monitor (Serial.begin(115200) + Serial.println(analogRead(A0))).</li>
+        </ol>
+      </div>
+    </div>
+    <div class="qs"><div class="q-lbl">Day 1 Check</div>
+      <div class="q"><span class="qn">1</span>What does setup() do? What does loop() do? Give a real-life analogy for each.</div>
+      <div class="q"><span class="qn">2</span>analogWrite(9, 128) — what percentage brightness is this? What average voltage does it produce?</div>
+    </div>
+  </div>
+</div>
+<!-- ══════════════════════════════════════════════
+     DAY 2 — PYTHON PROGRAMMING
+══════════════════════════════════════════════ -->
+<div class="dsec d2" id="day_d2">
+  <div class="dayh d2">
+    <div class="day-ic">🐍</div>
+    <div class="day-ey d2">Day 2 of 7</div>
+    <div class="day-ti d2">Python Programming Basics</div>
+    <div class="day-de">Learn to think like a programmer. Variables, decisions, loops, and functions — these 4 ideas power every app, game, AI system, and robot on earth. We'll apply everything to robot scenarios so it's immediately relevant.</div>
+    <div class="day-meta">
+      <span class="day-badge">⏱ 3 hours</span>
+      <span class="day-badge">💻 Software focus today</span>
+      <span class="day-badge">🐍 Tool: Python + Thonny IDE</span>
+    </div>
+  </div>
+  <div class="topic-nav d2">
+    <button class="tnb d2 on" onclick="showTopic('d2','t1',this)">📦 Variables</button>
+    <button class="tnb d2" onclick="showTopic('d2','t2',this)">🔀 If/Else</button>
+    <button class="tnb d2" onclick="showTopic('d2','t3',this)">🔄 Loops</button>
+    <button class="tnb d2" onclick="showTopic('d2','t4',this)">🧩 Functions</button>
+    <button class="tnb d2" onclick="showTopic('d2','t5',this)">🤖 Mini Project</button>
+  </div>
+
+  <div class="tsec d2 on" id="d2_t1">
+    <div class="topic-head"><div class="topic-icon">📦</div><div class="topic-info"><div class="topic-title">Variables &amp; Data Types</div><div class="topic-sub">Storing information · str, int, float, bool · print()</div></div><div class="topic-dur">~30 min</div></div>
+    <div class="intro d2" data-emoji="📦">
+      <div class="intro-head">👋 Variables = labelled boxes</div>
+      <p>A variable is a <strong>named box</strong> that stores a value. Give it a name, put something in it, use the name anywhere to get it back. Python doesn't need type declarations — just write the name and value.</p>
+    </div>
+
+    <!-- ANIMATION: Variable boxes -->
+    <div class="anim-wrap d2">
+      <div class="anim-label"><b>ANIMATION</b> · Variables as labelled storage boxes in memory</div>
+      <canvas id="anim_variables" width="860" height="200"></canvas>
+    </div>
+
+    <div class="fact-strip">
+      <div class="fact f-or"><code>name = "Riya"</code> → <strong>String</strong> — text, always in quotes</div>
+      <div class="fact f-or"><code>age = 12</code> → <strong>Integer</strong> — whole number</div>
+      <div class="fact f-or"><code>speed = 98.5</code> → <strong>Float</strong> — decimal number</div>
+      <div class="fact f-or"><code>is_moving = True</code> → <strong>Boolean</strong> — True or False only</div>
+    </div>
+    <div class="cw">
+      <div class="ct2"><div class="cdts"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div><span class="cfn">variables.py</span><button class="cpb" onclick="copyCode(this)">Copy</button></div>
+      <pre><span class="cm"># 🤖 Robot variables</span>
+robot_name = <span class="cs">"AeroBot"</span>
+battery = <span class="cn">87</span>
+speed = <span class="cn">150</span>
+is_running = <span class="ck">True</span>
+
+<span class="cf">print</span>(<span class="cs">"Robot:"</span>, robot_name)
+<span class="cf">print</span>(<span class="cs">"Battery:"</span>, battery, <span class="cs">"%"</span>)
+<span class="cf">print</span>(<span class="cs">f"Speed is {speed} and running: {is_running}"</span>)</pre>
+    </div>
+  </div>
+
+  <div class="tsec d2" id="d2_t2">
+    <div class="topic-head"><div class="topic-icon">🔀</div><div class="topic-info"><div class="topic-title">If / Elif / Else — Making Decisions</div><div class="topic-sub">Comparison operators · Logic flow · Robot obstacle decisions</div></div><div class="topic-dur">~35 min</div></div>
+    <div class="intro d2" data-emoji="🚦">
+      <div class="intro-head">👋 Robots make decisions constantly</div>
+      <p>"If distance &lt; 10cm, stop. Else keep going." That's <strong>if/else</strong> — letting your program choose different paths. <strong>Indentation is critical in Python</strong> — code inside an if block must be indented 4 spaces.</p>
+    </div>
+
+    <!-- ANIMATION: if/else decision tree -->
+    <div class="anim-wrap d2">
+      <div class="anim-label"><b>ANIMATION</b> · if / elif / else — Robot decision flow</div>
+      <canvas id="anim_ifelse" width="860" height="260"></canvas>
+    </div>
+
+    <div class="hl hl-or"><strong>⚠️ = vs ==</strong> &nbsp; Single <code>=</code> stores a value. Double <code>==</code> compares. This is the #1 beginner mistake in Python.</div>
+    <div class="cw">
+      <div class="ct2"><div class="cdts"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div><span class="cfn">decisions.py — Robot obstacle avoidance logic</span><button class="cpb" onclick="copyCode(this)">Copy</button></div>
+      <pre><span class="cm"># Change distance and run to see different responses</span>
+distance = <span class="cn">15</span>  <span class="cm"># cm from obstacle</span>
+battery = <span class="cn">25</span>   <span class="cm"># percent</span>
+
+<span class="ck">if</span> distance &lt; <span class="cn">5</span>:
+    <span class="cf">print</span>(<span class="cs">"🛑 STOP! Too close!"</span>)
+<span class="ck">elif</span> distance &lt; <span class="cn">20</span>:
+    <span class="cf">print</span>(<span class="cs">"⚠️ Slow down -"</span>, distance, <span class="cs">"cm away"</span>)
+<span class="ck">elif</span> distance &lt; <span class="cn">50</span>:
+    <span class="cf">print</span>(<span class="cs">"🟡 Caution speed"</span>)
+<span class="ck">else</span>:
+    <span class="cf">print</span>(<span class="cs">"✅ Full speed ahead!"</span>)
+
+<span class="ck">if</span> battery &lt; <span class="cn">20</span>:
+    <span class="cf">print</span>(<span class="cs">"🔋 WARNING: Battery critical!"</span>)</pre>
+    </div>
+  </div>
+
+  <div class="tsec d2" id="d2_t3">
+    <div class="topic-head"><div class="topic-icon">🔄</div><div class="topic-info"><div class="topic-title">Loops — Repeat Actions Efficiently</div><div class="topic-sub">for loops · while loops · range() · break</div></div><div class="topic-dur">~35 min</div></div>
+    <div class="intro d2" data-emoji="🔄">
+      <div class="intro-head">👋 Don't write the same line 100 times!</div>
+      <p><strong>for loops</strong> repeat a fixed number of times. <strong>while loops</strong> repeat until a condition is false. Arduino's <code>loop()</code> is literally <code>while(true)</code> in C — you just learned the Python equivalent!</p>
+    </div>
+
+    <!-- ANIMATION: for vs while loop comparison -->
+    <div class="anim-wrap d2">
+      <div class="anim-label"><b>ANIMATION</b> · for loop (known count) vs while loop (condition-based)</div>
+      <canvas id="anim_loops" width="860" height="220"></canvas>
+    </div>
+
+    <div class="cw">
+      <div class="ct2"><div class="cdts"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div><span class="cfn">loops.py — for and while in action</span><button class="cpb" onclick="copyCode(this)">Copy</button></div>
+      <pre><span class="cm"># FOR loop — known number of repeats</span>
+<span class="ck">for</span> step <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">5</span>):
+    <span class="cf">print</span>(<span class="cs">f"Step {step+1}: moving forward"</span>)
+
+<span class="cm"># WHILE loop — repeat until condition false</span>
+battery = <span class="cn">100</span>
+<span class="ck">while</span> battery > <span class="cn">20</span>:
+    <span class="cf">print</span>(<span class="cs">f"Battery: {battery}% — Running!"</span>)
+    battery -= <span class="cn">25</span>
+<span class="cf">print</span>(<span class="cs">"Low battery! Returning to base."</span>)</pre>
+    </div>
+    <div class="fact-strip">
+      <div class="fact f-or"><code>range(5)</code> → gives 0, 1, 2, 3, 4 — Python counts from 0!</div>
+      <div class="fact f-or"><code>range(1, 6)</code> → gives 1, 2, 3, 4, 5 — start, stop (exclusive)</div>
+      <div class="fact f-or"><strong>for</strong> = you know how many times. <strong>while</strong> = you don't know when it ends.</div>
+    </div>
+  </div>
+
+  <div class="tsec d2" id="d2_t4">
+    <div class="topic-head"><div class="topic-icon">🧩</div><div class="topic-info"><div class="topic-title">Functions — Reusable Code Blocks</div><div class="topic-sub">def · parameters · return · Why functions matter</div></div><div class="topic-dur">~30 min</div></div>
+    <div class="intro d2" data-emoji="🧩">
+      <div class="intro-head">👋 Write once, use anywhere</div>
+      <p>Functions let you name a block of code and call it whenever you need it. You've already used functions: <code>print()</code>, <code>range()</code>, <code>analogRead()</code>. Now you'll make your own!</p>
+    </div>
+
+    <!-- ANIMATION: Function as vending machine -->
+    <div class="anim-wrap d2">
+      <div class="anim-label"><b>ANIMATION</b> · Functions: input → process → output (like a vending machine)</div>
+      <canvas id="anim_functions" width="860" height="200"></canvas>
+    </div>
+
+    <div class="cw">
+      <div class="ct2"><div class="cdts"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div><span class="cfn">functions.py — Robot control functions</span><button class="cpb" onclick="copyCode(this)">Copy</button></div>
+      <pre><span class="ck">def</span> <span class="cf">move</span>(direction, steps):
+    <span class="cf">print</span>(<span class="cs">f"🤖 Moving {direction} for {steps} steps"</span>)
+
+<span class="ck">def</span> <span class="cf">calc_current</span>(voltage, resistance):
+    <span class="cs">"""Returns current in mA (Ohm's Law)"""</span>
+    <span class="ck">return</span> (voltage / resistance) * <span class="cn">1000</span>
+
+<span class="cm"># Call our functions!</span>
+<span class="cf">move</span>(<span class="cs">"forward"</span>, <span class="cn">10</span>)
+<span class="cf">move</span>(<span class="cs">"left"</span>, <span class="cn">3</span>)
+
+mA = <span class="cf">calc_current</span>(<span class="cn">5</span>, <span class="cn">220</span>)
+<span class="cf">print</span>(<span class="cs">f"Current: {mA:.1f} mA"</span>)</pre>
+    </div>
+  </div>
+
+  <div class="tsec d2" id="d2_t5">
+    <div class="topic-head"><div class="topic-icon">🤖</div><div class="topic-info"><div class="topic-title">Day 2 Mini Project — Robot Simulator</div><div class="topic-sub">Combine all 4 Python concepts in one program</div></div><div class="topic-dur">~40 min</div></div>
+    <div class="cw">
+      <div class="ct2"><div class="cdts"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div><span class="cfn">robot_sim.py — Day 2 Project: Robot Navigation Simulator</span><button class="cpb" onclick="copyCode(this)">Copy</button></div>
+      <pre><span class="cm"># 🤖 Robot Simulator — uses variables, if/else, loops AND functions!</span>
+sensor_log = [<span class="cn">80</span>, <span class="cn">45</span>, <span class="cn">22</span>, <span class="cn">8</span>, <span class="cn">3</span>, <span class="cn">25</span>, <span class="cn">60</span>]
+
+<span class="ck">def</span> <span class="cf">decide</span>(dist):
+    <span class="ck">if</span> dist &lt; <span class="cn">5</span>:   <span class="ck">return</span> <span class="cs">"🛑 STOP + REVERSE"</span>
+    <span class="ck">elif</span> dist &lt; <span class="cn">20</span>: <span class="ck">return</span> <span class="cs">"⚠️  SLOW + TURN"</span>
+    <span class="ck">elif</span> dist &lt; <span class="cn">40</span>: <span class="ck">return</span> <span class="cs">"🟡 CAUTION"</span>
+    <span class="ck">else</span>:          <span class="ck">return</span> <span class="cs">"✅ FULL SPEED"</span>
+
+<span class="cf">print</span>(<span class="cs">"=== AEROBOT LOG ==="</span>)
+<span class="ck">for</span> i, dist <span class="ck">in</span> <span class="cf">enumerate</span>(sensor_log):
+    <span class="cf">print</span>(<span class="cs">f"Reading {i+1}: {dist:3d}cm → {decide(dist)}"</span>)
+<span class="cf">print</span>(<span class="cs">f"Min distance seen: {min(sensor_log)}cm"</span>)</pre>
+    </div>
+    <div class="try-it d2">
+      <div class="ti-head"><span class="ti-ic">🏆</span><span class="ti-ti">Day 2 Challenges</span></div>
+      <div class="ti-body"><ol>
+        <li>Add a battery variable that decreases by 10 each reading. Print a warning when it hits 20.</li>
+        <li>Count and print how many times the robot had to STOP.</li>
+        <li><strong>Bonus:</strong> Use <code>input()</code> to let the user enter their own distance readings.</li>
+      </ol></div>
+    </div>
+    <div class="qs"><div class="q-lbl">Day 2 Check</div>
+      <div class="q"><span class="qn">1</span>What's the difference between print() inside a function and return? When would you use each?</div>
+      <div class="q"><span class="qn">2</span>Write one line using a for loop to print all even numbers from 2 to 20.</div>
+    </div>
+  </div>
+</div>
+<!-- ══════════════════════════════════════════════
+     DAY 3 — SENSORS & INPUT
+══════════════════════════════════════════════ -->
+<div class="dsec d3" id="day_d3">
+  <div class="dayh d3">
+    <div class="day-ic">📡</div>
+    <div class="day-ey d3">Day 3 of 7</div>
+    <div class="day-ti d3">Sensors &amp; Input</div>
+    <div class="day-de">Give your robot a way to sense the world! Today covers 4 essential sensors: buttons, potentiometers, HC-SR04 ultrasonic distance, and DHT11 temperature. By end of day you'll have a working parking sensor alarm.</div>
+    <div class="day-meta">
+      <span class="day-badge">⏱ 3 hours</span>
+      <span class="day-badge">📡 4 sensors covered</span>
+      <span class="day-badge">🔧 New: HC-SR04, DHT11, potentiometer</span>
+    </div>
+  </div>
+  <div class="topic-nav d3">
+    <button class="tnb d3 on" onclick="showTopic('d3','t1',this)">📺 Serial Monitor</button>
+    <button class="tnb d3" onclick="showTopic('d3','t2',this)">🔘 Button</button>
+    <button class="tnb d3" onclick="showTopic('d3','t3',this)">🎛️ Potentiometer</button>
+    <button class="tnb d3" onclick="showTopic('d3','t4',this)">📡 Ultrasonic</button>
+    <button class="tnb d3" onclick="showTopic('d3','t5',this)">🌡️ Temperature</button>
+    <button class="tnb d3" onclick="showTopic('d3','t6',this)">🚗 Parking Alarm</button>
+  </div>
+
+  <div class="tsec d3 on" id="d3_t1">
+    <div class="topic-head"><div class="topic-icon">📺</div><div class="topic-info"><div class="topic-title">Serial Monitor — Your Debug Window</div><div class="topic-sub">Serial.begin(115200) · print · println · Live data view</div></div><div class="topic-dur">~20 min</div></div>
+    <div class="intro d3" data-emoji="🔍">
+      <div class="intro-head">👋 How do you see inside the Arduino?</div>
+      <p>The <strong>Serial Monitor</strong> lets Arduino send text messages to your computer over USB. This is your primary debugging tool — print any variable value to see exactly what's happening inside your code.</p>
+    </div>
+    <div class="fact-strip">
+      <div class="fact f-pk"><code>Serial.begin(115200)</code> → start serial in setup(). Must match Serial Monitor baud rate!</div>
+      <div class="fact f-pk"><code>Serial.print("text")</code> → print without newline (stays on same line)</div>
+      <div class="fact f-pk"><code>Serial.println(value)</code> → print WITH newline. Works with any variable type.</div>
+      <div class="fact f-re"><strong>Garbage characters?</strong> Baud rate mismatch. Check both code and Serial Monitor dropdown say 115200.</div>
+    </div>
+  </div>
+
+  <div class="tsec d3" id="d3_t2">
+    <div class="topic-head"><div class="topic-icon">🔘</div><div class="topic-info"><div class="topic-title">Button — Digital Input</div><div class="topic-sub">digitalRead · INPUT_PULLUP · Debouncing</div></div><div class="topic-dur">~25 min</div></div>
+    <div class="intro d3" data-emoji="🔘">
+      <div class="intro-head">👋 Buttons bounce!</div>
+      <p>A button seems simple but it <strong>bounces</strong> — mechanical contacts make/break contact dozens of times in a millisecond. Without debouncing, one press reads as 10+ presses. We use <code>INPUT_PULLUP</code> (no external resistor!) and a timing delay to fix this.</p>
+    </div>
+
+    <!-- ANIMATION: Button bounce vs debounced signal -->
+    <div class="anim-wrap d3">
+      <div class="anim-label"><b>ANIMATION</b> · Button Bounce — raw signal vs debounced signal</div>
+      <canvas id="anim_bounce" width="860" height="220"></canvas>
+    </div>
+
+    <div class="cw">
+      <div class="ct2"><div class="cdts"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div><span class="cfn">button.ino — Button toggles LED with debounce</span><button class="cpb" onclick="copyCode(this)">Copy</button></div>
+      <pre><span class="cm">// Button between pin 2 and GND. No external resistor needed!</span>
+<span class="ck">const int</span> BTN=<span class="cn">2</span>, LED=<span class="cn">13</span>;
+<span class="ck">bool</span> ledState=<span class="ck">false</span>;
+<span class="ck">void</span> <span class="cf">setup</span>(){
+  <span class="cf">pinMode</span>(BTN,<span class="ci">INPUT_PULLUP</span>); <span class="cm">// built-in resistor, pressed=LOW</span>
+  <span class="cf">pinMode</span>(LED,<span class="ci">OUTPUT</span>);
+  <span class="cf">Serial</span>.<span class="cf">begin</span>(<span class="cn">115200</span>);
+}
+<span class="ck">void</span> <span class="cf">loop</span>(){
+  <span class="ck">if</span>(<span class="cf">digitalRead</span>(BTN)==<span class="ci">LOW</span>){ <span class="cm">// LOW = pressed</span>
+    ledState=!ledState;
+    <span class="cf">digitalWrite</span>(LED,ledState);
+    <span class="cf">Serial</span>.<span class="cf">println</span>(ledState?<span class="cs">"ON"</span>:<span class="cs">"OFF"</span>);
+    <span class="cf">delay</span>(<span class="cn">250</span>); <span class="cm">// debounce</span>
+  }
+}</pre>
+    </div>
+    <div class="hl hl-pk"><strong>INPUT_PULLUP logic is inverted:</strong> Not pressed = HIGH. Pressed (connected to GND) = LOW. Always check for LOW when detecting a button press.</div>
+  </div>
+
+  <div class="tsec d3" id="d3_t3">
+    <div class="topic-head"><div class="topic-icon">🎛️</div><div class="topic-info"><div class="topic-title">Potentiometer — Smooth Analog Control</div><div class="topic-sub">analogRead(0–1023) · map() · Real-time LED dimmer</div></div><div class="topic-dur">~25 min</div></div>
+    <div class="intro d3" data-emoji="🎛️">
+      <div class="intro-head">👋 Turn a knob, control anything!</div>
+      <p>A potentiometer is a variable resistor. Turn the knob → resistance changes → <code>analogRead()</code> returns 0–1023. Use <code>map()</code> to convert that range to whatever you need: brightness, servo angle, motor speed.</p>
+    </div>
+
+    <!-- ANIMATION: Potentiometer → map() → LED brightness -->
+    <div class="anim-wrap d3">
+      <div class="anim-label"><b>ANIMATION</b> · Potentiometer knob → map() → analogWrite brightness</div>
+      <canvas id="anim_pot" width="860" height="210"></canvas>
+    </div>
+
+    <div class="cw">
+      <div class="ct2"><div class="cdts"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div><span class="cfn">pot_dimmer.ino — Pot controls LED brightness</span><button class="cpb" onclick="copyCode(this)">Copy</button></div>
+      <pre><span class="cm">// Pot: outer legs to 5V and GND, middle leg to A0</span>
+<span class="cm">// LED + 220Ω on pin 9 (~)</span>
+<span class="ck">void</span> <span class="cf">setup</span>(){ <span class="cf">Serial</span>.<span class="cf">begin</span>(<span class="cn">115200</span>); }
+<span class="ck">void</span> <span class="cf">loop</span>(){
+  <span class="ck">int</span> pot = <span class="cf">analogRead</span>(<span class="cn">A0</span>);             <span class="cm">// 0–1023</span>
+  <span class="ck">int</span> bright = <span class="cf">map</span>(pot, <span class="cn">0</span>, <span class="cn">1023</span>, <span class="cn">0</span>, <span class="cn">255</span>); <span class="cm">// convert range</span>
+  <span class="cf">analogWrite</span>(<span class="cn">9</span>, bright);
+  <span class="cf">Serial</span>.<span class="cf">print</span>(<span class="cs">"Pot:"</span>); <span class="cf">Serial</span>.<span class="cf">print</span>(pot);
+  <span class="cf">Serial</span>.<span class="cf">print</span>(<span class="cs">" Brightness:"</span>); <span class="cf">Serial</span>.<span class="cf">println</span>(bright);
+  <span class="cf">delay</span>(<span class="cn">50</span>);
+}</pre>
+    </div>
+    <div class="hl hl-pk"><strong>map(value, fromLow, fromHigh, toLow, toHigh)</strong> converts between ranges. <code>map(512, 0, 1023, 0, 180)</code> = 90° — useful for servo control tomorrow!</div>
+  </div>
+
+  <div class="tsec d3" id="d3_t4">
+    <div class="topic-head"><div class="topic-icon">📡</div><div class="topic-info"><div class="topic-title">HC-SR04 — Ultrasonic Distance Sensor</div><div class="topic-sub">Echolocation · pulseIn() · Distance = duration / 58</div></div><div class="topic-dur">~30 min</div></div>
+    <div class="intro d3" data-emoji="🦇">
+      <div class="intro-head">👋 Bats do this in darkness!</div>
+      <p>The HC-SR04 fires a 40kHz ultrasound pulse and measures how long the echo takes to return. Time ÷ 58 = distance in cm. This sensor is in every self-parking car, robot vacuum, and automatic bathroom tap.</p>
+    </div>
+
+    <!-- ANIMATION: Ultrasonic pulse echo -->
+    <div class="anim-wrap d3">
+      <div class="anim-label"><b>ANIMATION</b> · HC-SR04 — Ultrasonic pulse fires and echo returns</div>
+      <canvas id="anim_sonar" width="860" height="220"></canvas>
+    </div>
+
+    <div class="cw">
+      <div class="ct2"><div class="cdts"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div><span class="cfn">ultrasonic.ino — HC-SR04 distance reading</span><button class="cpb" onclick="copyCode(this)">Copy</button></div>
+      <pre><span class="cm">// HC-SR04: VCC→5V, GND→GND, TRIG→7, ECHO→6</span>
+<span class="ck">const int</span> TRIG=<span class="cn">7</span>, ECHO=<span class="cn">6</span>;
+<span class="ck">void</span> <span class="cf">setup</span>(){
+  <span class="cf">Serial</span>.<span class="cf">begin</span>(<span class="cn">115200</span>);
+  <span class="cf">pinMode</span>(TRIG,<span class="ci">OUTPUT</span>); <span class="cf">pinMode</span>(ECHO,<span class="ci">INPUT</span>);
+}
+<span class="ck">long</span> <span class="cf">getDistance</span>(){
+  <span class="cf">digitalWrite</span>(TRIG,<span class="ci">LOW</span>);  <span class="cf">delayMicroseconds</span>(<span class="cn">2</span>);
+  <span class="cf">digitalWrite</span>(TRIG,<span class="ci">HIGH</span>); <span class="cf">delayMicroseconds</span>(<span class="cn">10</span>);
+  <span class="cf">digitalWrite</span>(TRIG,<span class="ci">LOW</span>);
+  <span class="ck">return</span> <span class="cf">pulseIn</span>(ECHO,<span class="ci">HIGH</span>) / <span class="cn">58</span>; <span class="cm">// microseconds → cm</span>
+}
+<span class="ck">void</span> <span class="cf">loop</span>(){
+  <span class="cf">Serial</span>.<span class="cf">print</span>(<span class="cs">"Distance: "</span>);
+  <span class="cf">Serial</span>.<span class="cf">print</span>(<span class="cf">getDistance</span>()); <span class="cf">Serial</span>.<span class="cf">println</span>(<span class="cs">"cm"</span>);
+  <span class="cf">delay</span>(<span class="cn">100</span>);
+}</pre>
+    </div>
+  </div>
+
+  <div class="tsec d3" id="d3_t5">
+    <div class="topic-head"><div class="topic-icon">🌡️</div><div class="topic-info"><div class="topic-title">DHT11 — Temperature &amp; Humidity</div><div class="topic-sub">Library install · readTemperature() · readHumidity()</div></div><div class="topic-dur">~20 min</div></div>
+    <div class="intro d3" data-emoji="🌡️">
+      <div class="intro-head">👋 Your first library installation!</div>
+      <p>The DHT11 uses a complex protocol — instead of writing 50 lines of timing code, we install a <strong>library</strong> that handles it. Install: Sketch → Include Library → Manage Libraries → search "DHT sensor library" by Adafruit → Install All.</p>
+    </div>
+    <div class="cw">
+      <div class="ct2"><div class="cdts"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div><span class="cfn">dht11.ino — Temperature and humidity reading</span><button class="cpb" onclick="copyCode(this)">Copy</button></div>
+      <pre>#include &lt;<span class="ci">DHT</span>.h&gt;
+<span class="ci">DHT</span> dht(<span class="cn">4</span>, <span class="ci">DHT11</span>); <span class="cm">// data pin = 4</span>
+<span class="ck">void</span> <span class="cf">setup</span>(){ <span class="cf">Serial</span>.<span class="cf">begin</span>(<span class="cn">115200</span>); dht.<span class="cf">begin</span>(); }
+<span class="ck">void</span> <span class="cf">loop</span>(){
+  <span class="ck">float</span> t=dht.<span class="cf">readTemperature</span>(), h=dht.<span class="cf">readHumidity</span>();
+  <span class="cf">Serial</span>.<span class="cf">print</span>(<span class="cs">"Temp:"</span>); <span class="cf">Serial</span>.<span class="cf">print</span>(t);
+  <span class="cf">Serial</span>.<span class="cf">print</span>(<span class="cs">"°C  Humidity:"</span>); <span class="cf">Serial</span>.<span class="cf">print</span>(h); <span class="cf">Serial</span>.<span class="cf">println</span>(<span class="cs">"%"</span>);
+  <span class="cf">delay</span>(<span class="cn">1000</span>); <span class="cm">// DHT11 minimum 1 second between reads!</span>
+}</pre>
+    </div>
+  </div>
+
+  <div class="tsec d3" id="d3_t6">
+    <div class="topic-head"><div class="topic-icon">🚗</div><div class="topic-info"><div class="topic-title">Day 3 Project — Parking Sensor Alarm</div><div class="topic-sub">HC-SR04 + buzzer + LED + Serial bar graph</div></div><div class="topic-dur">~40 min</div></div>
+    <div class="cw">
+      <div class="ct2"><div class="cdts"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div><span class="cfn">parking_sensor.ino — Day 3 Project</span><button class="cpb" onclick="copyCode(this)">Copy</button></div>
+      <pre><span class="cm">// HC-SR04 on 7,6 | Buzzer on 5 | LED on 9</span>
+<span class="ck">const int</span> TRIG=<span class="cn">7</span>,ECHO=<span class="cn">6</span>,BUZZ=<span class="cn">5</span>,LED=<span class="cn">9</span>;
+<span class="ck">void</span> <span class="cf">setup</span>(){
+  <span class="cf">Serial</span>.<span class="cf">begin</span>(<span class="cn">115200</span>);
+  <span class="cf">pinMode</span>(TRIG,<span class="ci">OUTPUT</span>); <span class="cf">pinMode</span>(ECHO,<span class="ci">INPUT</span>);
+  <span class="cf">pinMode</span>(BUZZ,<span class="ci">OUTPUT</span>); <span class="cf">pinMode</span>(LED,<span class="ci">OUTPUT</span>);
+}
+<span class="ck">void</span> <span class="cf">loop</span>(){
+  <span class="cf">digitalWrite</span>(TRIG,<span class="ci">LOW</span>); <span class="cf">delayMicroseconds</span>(<span class="cn">2</span>);
+  <span class="cf">digitalWrite</span>(TRIG,<span class="ci">HIGH</span>); <span class="cf">delayMicroseconds</span>(<span class="cn">10</span>);
+  <span class="cf">digitalWrite</span>(TRIG,<span class="ci">LOW</span>);
+  <span class="ck">long</span> d=<span class="cf">constrain</span>(<span class="cf">pulseIn</span>(ECHO,<span class="ci">HIGH</span>)/<span class="cn">58</span>,<span class="cn">0</span>,<span class="cn">150</span>);
+  <span class="ck">int</span> beepDelay=<span class="cf">map</span>(d,<span class="cn">0</span>,<span class="cn">80</span>,<span class="cn">60</span>,<span class="cn">700</span>);
+  <span class="ck">int</span> bright=<span class="cf">map</span>(d,<span class="cn">0</span>,<span class="cn">80</span>,<span class="cn">255</span>,<span class="cn">0</span>);
+  <span class="cf">analogWrite</span>(LED,bright);
+  <span class="cf">Serial</span>.<span class="cf">print</span>(d); <span class="cf">Serial</span>.<span class="cf">print</span>(<span class="cs">"cm |"</span>);
+  <span class="ck">for</span>(<span class="ck">int</span> i=<span class="cn">0</span>;i&lt;d/<span class="cn">4</span>;i++) <span class="cf">Serial</span>.<span class="cf">print</span>(<span class="cs">"█"</span>);
+  <span class="cf">Serial</span>.<span class="cf">println</span>();
+  <span class="cf">tone</span>(BUZZ,d&lt;<span class="cn">5</span>?<span class="cn">1000</span>:<span class="cn">440</span>); <span class="cf">delay</span>(<span class="cn">60</span>); <span class="cf">noTone</span>(BUZZ);
+  <span class="cf">delay</span>(beepDelay);
+}</pre>
+    </div>
+    <div class="qs"><div class="q-lbl">Day 3 Check</div>
+      <div class="q"><span class="qn">1</span>pulseIn() returns 1450 microseconds. What is the distance in cm?</div>
+      <div class="q"><span class="qn">2</span>Why does INPUT_PULLUP make pressed = LOW instead of HIGH?</div>
+    </div>
+  </div>
+</div>
+<!-- ══════════════════════════════════════════════
+     DAY 4 — SERVO MOTORS & MOTION
+══════════════════════════════════════════════ -->
+<div class="dsec d4" id="day_d4">
+  <div class="dayh d4">
+    <div class="day-ic">✋</div>
+    <div class="day-ey d4">Day 4 of 7</div>
+    <div class="day-ti d4">Servo Motors &amp; Mechanical Motion</div>
+    <div class="day-de">Make things move with precision! Servo motors hold exact angles — turn a knob, the arm follows. Today you'll build a pot-controlled servo arm, then add the ultrasonic sensor to create a radar that maps your surroundings.</div>
+    <div class="day-meta">
+      <span class="day-badge">⏱ 3 hours</span>
+      <span class="day-badge">⚙️ Hardware focus</span>
+      <span class="day-badge">🔧 New: Servo motors, Servo library</span>
+    </div>
+  </div>
+  <div class="topic-nav d4">
+    <button class="tnb d4 on" onclick="showTopic('d4','t1',this)">⚙️ How Servos Work</button>
+    <button class="tnb d4" onclick="showTopic('d4','t2',this)">🎮 Pot Control</button>
+    <button class="tnb d4" onclick="showTopic('d4','t3',this)">📡 Radar Arm</button>
+  </div>
+
+  <div class="tsec d4 on" id="d4_t1">
+    <div class="topic-head"><div class="topic-icon">⚙️</div><div class="topic-info"><div class="topic-title">Servo Motors — Precise Angle Control</div><div class="topic-sub">Closed-loop · Servo library · servo.write(0–180)</div></div><div class="topic-dur">~45 min</div></div>
+    <div class="intro d4" data-emoji="✋">
+      <div class="intro-head">👋 Servo vs DC Motor</div>
+      <p>A DC motor just spins — it doesn't know where it is. A <strong>servo motor</strong> has a built-in position sensor and will hold any angle you command, even if you push it. This is <strong>closed-loop control</strong> — used in robot arms, RC steering, drone gimbals, and camera pan-tilts.</p>
+    </div>
+
+    <!-- ANIMATION: Open loop vs closed loop comparison -->
+    <div class="anim-wrap d4">
+      <div class="anim-label"><b>ANIMATION</b> · DC Motor (open-loop) vs Servo (closed-loop) — the difference</div>
+      <canvas id="anim_servo_vs_dc" width="860" height="250"></canvas>
+    </div>
+
+    <div class="concept d4">
+      <div class="con-head"><span class="con-icon">🔌</span><span class="con-title">Servo Wiring &amp; Library</span><span class="con-tag">Essential</span></div>
+      <div class="con-body">
+        <div class="cgrid3">
+          <div class="card"><div class="card-ti">Brown / Black wire</div><div class="card-bo">GND — connect to Arduino GND</div></div>
+          <div class="card"><div class="card-ti">Red wire</div><div class="card-bo">5V power — connect to Arduino 5V pin</div></div>
+          <div class="card"><div class="card-ti">Orange / Yellow wire</div><div class="card-bo">Signal — connect to Arduino PWM pin (~)</div></div>
+        </div>
+
+        <!-- ANIMATION: Servo angle sweep 0→180 -->
+        <div class="anim-wrap d4" style="margin-top:10px;">
+          <div class="anim-label"><b>ANIMATION</b> · servo.write(angle) — arm moves to commanded position</div>
+          <canvas id="anim_servo_sweep" width="860" height="200"></canvas>
+        </div>
+
+        <div class="hl hl-te"><strong>Range:</strong> 0° to 180°. <code>servo.write(0)</code> = full left. <code>servo.write(90)</code> = centre. <code>servo.write(180)</code> = full right.</div>
+      </div>
+    </div>
+    <div class="cw">
+      <div class="ct2"><div class="cdts"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div><span class="cfn">servo_sweep.ino — Servo sweeps back and forth</span><button class="cpb" onclick="copyCode(this)">Copy</button></div>
+      <pre>#include &lt;<span class="ci">Servo</span>.h&gt;
+<span class="ci">Servo</span> myServo;
+<span class="ck">void</span> <span class="cf">setup</span>() { myServo.<span class="cf">attach</span>(<span class="cn">9</span>); } <span class="cm">// signal wire on pin 9</span>
+<span class="ck">void</span> <span class="cf">loop</span>() {
+  <span class="ck">for</span>(<span class="ck">int</span> a=<span class="cn">0</span>; a&lt;=<span class="cn">180</span>; a+=<span class="cn">5</span>){ myServo.<span class="cf">write</span>(a); <span class="cf">delay</span>(<span class="cn">25</span>); }
+  <span class="ck">for</span>(<span class="ck">int</span> a=<span class="cn">180</span>; a&gt;=<span class="cn">0</span>; a-=<span class="cn">5</span>){ myServo.<span class="cf">write</span>(a); <span class="cf">delay</span>(<span class="cn">25</span>); }
+}</pre>
+    </div>
+  </div>
+
+  <div class="tsec d4" id="d4_t2">
+    <div class="topic-head"><div class="topic-icon">🎮</div><div class="topic-info"><div class="topic-title">Pot-Controlled Servo</div><div class="topic-sub">Knob → arm position · map() in action · Real-time control</div></div><div class="topic-dur">~40 min</div></div>
+    <div class="intro d4" data-emoji="🎮">
+      <div class="intro-head">👋 Turn a knob, move a robot arm!</div>
+      <p>This is the simplest form of a <strong>teleoperator</strong>: human input (pot) → microcontroller → physical output (servo). RC car transmitters, industrial cranes, and robot surgery systems all use this principle.</p>
+    </div>
+
+    <!-- ANIMATION: Pot knob live-maps to servo arm -->
+    <div class="anim-wrap d4">
+      <div class="anim-label"><b>LIVE ANIMATION</b> · Potentiometer → map() → Servo arm tracks in real-time</div>
+      <canvas id="anim_pot_servo" width="860" height="210"></canvas>
+    </div>
+
+    <div class="cw">
+      <div class="ct2"><div class="cdts"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div><span class="cfn">pot_servo.ino — Potentiometer controls servo angle</span><button class="cpb" onclick="copyCode(this)">Copy</button></div>
+      <pre>#include &lt;<span class="ci">Servo</span>.h&gt;
+<span class="ci">Servo</span> myServo;
+<span class="ck">void</span> <span class="cf">setup</span>() { myServo.<span class="cf">attach</span>(<span class="cn">9</span>); <span class="cf">Serial</span>.<span class="cf">begin</span>(<span class="cn">115200</span>); }
+<span class="ck">void</span> <span class="cf">loop</span>() {
+  <span class="ck">int</span> pot   = <span class="cf">analogRead</span>(<span class="cn">A0</span>);
+  <span class="ck">int</span> angle = <span class="cf">map</span>(pot, <span class="cn">0</span>, <span class="cn">1023</span>, <span class="cn">0</span>, <span class="cn">180</span>);
+  myServo.<span class="cf">write</span>(angle);
+  <span class="cf">Serial</span>.<span class="cf">print</span>(<span class="cs">"Angle: "</span>); <span class="cf">Serial</span>.<span class="cf">println</span>(angle);
+  <span class="cf">delay</span>(<span class="cn">20</span>);
+}</pre>
+    </div>
+    <div class="try-it d4">
+      <div class="ti-head"><span class="ti-ic">🎯</span><span class="ti-ti">Try It — Extend the Control</span></div>
+      <div class="ti-body"><ol>
+        <li>Add a second potentiometer on A1 and second servo on pin 10 — pan-tilt camera mount!</li>
+        <li>Add a button that locks the servo position when pressed.</li>
+        <li><strong>Bonus:</strong> Add Serial output showing angle and <code>servo.write()</code> command.</li>
+      </ol></div>
+    </div>
+  </div>
+
+  <div class="tsec d4" id="d4_t3">
+    <div class="topic-head"><div class="topic-icon">📡</div><div class="topic-info"><div class="topic-title">Day 4 Project — Radar Arm</div><div class="topic-sub">Servo sweeps · HC-SR04 reads · CSV output for radar plotting</div></div><div class="topic-dur">~55 min</div></div>
+    <div class="intro d4" data-emoji="📡">
+      <div class="intro-head">🏆 Today's big project!</div>
+      <p>Mount the HC-SR04 ON the servo arm. As the servo sweeps 0°→180°, it reads distance at each angle. The Serial output is <code>angle,distance</code> CSV format — exactly how real sonar and radar systems work!</p>
+    </div>
+
+    <!-- ANIMATION: Radar sweep visualization -->
+    <div class="anim-wrap d4">
+      <div class="anim-label"><b>ANIMATION</b> · Servo radar arm sweeping — each angle fires a sonar ping</div>
+      <canvas id="anim_radar" width="860" height="280"></canvas>
+    </div>
+
+    <div class="cw">
+      <div class="ct2"><div class="cdts"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div><span class="cfn">radar_arm.ino — Day 4 Project: Sonar Radar</span><button class="cpb" onclick="copyCode(this)">Copy</button></div>
+      <pre>#include &lt;<span class="ci">Servo</span>.h&gt;
+<span class="ci">Servo</span> scan;
+<span class="ck">const int</span> TRIG=<span class="cn">7</span>,ECHO=<span class="cn">6</span>;
+
+<span class="ck">long</span> <span class="cf">ping</span>(){
+  <span class="cf">digitalWrite</span>(TRIG,<span class="cn">0</span>); <span class="cf">delayMicroseconds</span>(<span class="cn">2</span>);
+  <span class="cf">digitalWrite</span>(TRIG,<span class="cn">1</span>); <span class="cf">delayMicroseconds</span>(<span class="cn">10</span>);
+  <span class="cf">digitalWrite</span>(TRIG,<span class="cn">0</span>);
+  <span class="ck">return</span> <span class="cf">constrain</span>(<span class="cf">pulseIn</span>(ECHO,<span class="cn">1</span>)/<span class="cn">58</span>,<span class="cn">0</span>,<span class="cn">150</span>);
+}
+<span class="ck">void</span> <span class="cf">setup</span>(){
+  scan.<span class="cf">attach</span>(<span class="cn">9</span>);
+  <span class="cf">pinMode</span>(TRIG,<span class="ci">OUTPUT</span>); <span class="cf">pinMode</span>(ECHO,<span class="ci">INPUT</span>);
+  <span class="cf">Serial</span>.<span class="cf">begin</span>(<span class="cn">115200</span>);
+}
+<span class="ck">void</span> <span class="cf">loop</span>(){
+  <span class="ck">for</span>(<span class="ck">int</span> a=<span class="cn">0</span>;a&lt;=<span class="cn">180</span>;a+=<span class="cn">3</span>){
+    scan.<span class="cf">write</span>(a); <span class="cf">delay</span>(<span class="cn">60</span>);
+    <span class="cf">Serial</span>.<span class="cf">print</span>(a); <span class="cf">Serial</span>.<span class="cf">print</span>(<span class="cs">","</span>); <span class="cf">Serial</span>.<span class="cf">println</span>(<span class="cf">ping</span>());
+  }
+  <span class="ck">for</span>(<span class="ck">int</span> a=<span class="cn">180</span>;a&gt;=<span class="cn">0</span>;a-=<span class="cn">3</span>){
+    scan.<span class="cf">write</span>(a); <span class="cf">delay</span>(<span class="cn">60</span>);
+    <span class="cf">Serial</span>.<span class="cf">print</span>(a); <span class="cf">Serial</span>.<span class="cf">print</span>(<span class="cs">","</span>); <span class="cf">Serial</span>.<span class="cf">println</span>(<span class="cf">ping</span>());
+  }
+}</pre>
+    </div>
+    <div class="qs"><div class="q-lbl">Day 4 Check</div>
+      <div class="q"><span class="qn">1</span>Explain closed-loop control using the servo as your example.</div>
+      <div class="q"><span class="qn">2</span>map(512, 0, 1023, 0, 180) = ? Show your calculation.</div>
+    </div>
+  </div>
+</div>
+<!-- ══════════════════════════════════════════════
+     DAY 5 — ROBOT CAR
+══════════════════════════════════════════════ -->
+<div class="dsec d5" id="day_d5">
+  <div class="dayh d5">
+    <div class="day-ic">🚗</div>
+    <div class="day-ey d5">Day 5 of 7</div>
+    <div class="day-ti d5">Robot Car — DC Motors &amp; Autonomous Drive</div>
+    <div class="day-de">Build a driving robot! Learn why motors need a driver (L298N), assemble the chassis, and write code that makes it navigate on its own. By end of day your car avoids obstacles automatically.</div>
+    <div class="day-meta">
+      <span class="day-badge">⏱ 3 hours</span>
+      <span class="day-badge">🚗 Assembly day</span>
+      <span class="day-badge">🔧 New: L298N driver, DC motors, chassis</span>
+    </div>
+  </div>
+  <div class="topic-nav d5">
+    <button class="tnb d5 on" onclick="showTopic('d5','t1',this)">⚡ L298N Motor Driver</button>
+    <button class="tnb d5" onclick="showTopic('d5','t2',this)">🔨 Assembly</button>
+    <button class="tnb d5" onclick="showTopic('d5','t3',this)">🚗 Drive Code</button>
+    <button class="tnb d5" onclick="showTopic('d5','t4',this)">🧭 Obstacle Avoid</button>
+  </div>
+
+  <div class="tsec d5 on" id="d5_t1">
+    <div class="topic-head"><div class="topic-icon">⚡</div><div class="topic-info"><div class="topic-title">L298N — Why Motors Need a Driver</div><div class="topic-sub">Current limits · H-bridge · IN1/IN2/ENA control</div></div><div class="topic-dur">~30 min</div></div>
+    <div class="intro d5" data-emoji="⚡">
+      <div class="intro-head">👋 Never connect a motor to Arduino directly!</div>
+      <p>Arduino pins supply 40mA max. A DC motor needs 500mA+. Connecting them directly <strong>destroys the Arduino pin</strong>. The <strong>L298N motor driver</strong> is a bridge — Arduino sends a tiny control signal, the driver uses a separate battery to power the motor.</p>
+    </div>
+
+    <!-- ANIMATION: H-bridge switching logic -->
+    <div class="anim-wrap d5">
+      <div class="anim-label"><b>ANIMATION</b> · H-Bridge inside L298N — how IN1/IN2 change motor direction</div>
+      <canvas id="anim_hbridge" width="860" height="250"></canvas>
+    </div>
+
+    <div class="concept d5">
+      <div class="con-head"><span class="con-icon">🔌</span><span class="con-title">L298N Truth Table — Motor A</span><span class="con-tag">Must Know</span></div>
+      <div class="con-body">
+        <table class="t">
+          <tr><th>IN1</th><th>IN2</th><th>ENA (PWM)</th><th>Result</th></tr>
+          <tr><td>HIGH</td><td>LOW</td><td>255</td><td>Forward — full speed</td></tr>
+          <tr><td>LOW</td><td>HIGH</td><td>255</td><td>Backward — full speed</td></tr>
+          <tr><td>HIGH</td><td>LOW</td><td>150</td><td>Forward — ~59% speed</td></tr>
+          <tr><td>LOW</td><td>LOW</td><td>—</td><td>Coast (motor free-spins)</td></tr>
+          <tr><td>HIGH</td><td>HIGH</td><td>—</td><td>Brake (hard stop)</td></tr>
+        </table>
+
+        <!-- ANIMATION: Differential drive turning -->
+        <div class="anim-wrap d5" style="margin-top:10px;">
+          <div class="anim-label"><b>ANIMATION</b> · Differential drive — how speed difference creates turns</div>
+          <canvas id="anim_diff_drive" width="860" height="200"></canvas>
+        </div>
+
+        <div class="hl hl-bl"><strong>Differential drive:</strong> To turn RIGHT — left motor fast, right motor slow (or reversed). To turn LEFT — opposite. No steering servo needed!</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tsec d5" id="d5_t2">
+    <div class="topic-head"><div class="topic-icon">🔨</div><div class="topic-info"><div class="topic-title">Chassis Assembly</div><div class="topic-sub">Motors → L298N → Arduino → Battery → Test</div></div><div class="topic-dur">~45 min</div></div>
+    <div class="intro d5" data-emoji="🔨">
+      <div class="intro-head">🔨 Build Day Rules</div>
+      <p>Follow this order. <strong>Test at each step</strong> — don't skip ahead. Label every wire before threading. <strong>Never connect battery until teacher checks your wiring.</strong></p>
+    </div>
+    <ul class="steps">
+      <li><span class="sn">1</span><span><strong>Mount motors</strong> to chassis. Wheels on. Check both motors face the same direction when viewed from below.</span></li>
+      <li><span class="sn">2</span><span><strong>Mount L298N</strong> on chassis. Connect motor A terminals to OUT1/OUT2, motor B to OUT3/OUT4.</span></li>
+      <li><span class="sn">3</span><span><strong>Power:</strong> Battery pack → L298N VIN and GND. Remove the ENA/ENB jumpers — connect ENA to pin 3, ENB to pin 11.</span></li>
+      <li><span class="sn">4</span><span><strong>Signal wires:</strong> IN1→4, IN2→5, IN3→6, IN4→7. Share GND between Arduino and L298N.</span></li>
+      <li><span class="sn">5</span><span><strong>Teacher check</strong> before connecting battery. Then prop car up and test motors spin correctly.</span></li>
+    </ul>
+    <div class="fact-strip">
+      <div class="fact f-bl"><strong>Motor spinning wrong direction?</strong> Swap its two wires on the L298N output terminals — no code change needed.</div>
+      <div class="fact f-re"><strong>Arduino resets when motors start?</strong> Power motor and Arduino separately — motor current sag causes Arduino brownout.</div>
+    </div>
+  </div>
+
+  <div class="tsec d5" id="d5_t3">
+    <div class="topic-head"><div class="topic-icon">🚗</div><div class="topic-info"><div class="topic-title">Drive Code — Manual &amp; Basic Movements</div><div class="topic-sub">Helper functions · Serial WASD control · Calibration</div></div><div class="topic-dur">~35 min</div></div>
+    <div class="cw">
+      <div class="ct2"><div class="cdts"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div><span class="cfn">car_drive.ino — Manual WASD control via Serial</span><button class="cpb" onclick="copyCode(this)">Copy</button></div>
+      <pre><span class="ck">const int</span> IN1=<span class="cn">4</span>,IN2=<span class="cn">5</span>,ENA=<span class="cn">3</span>,IN3=<span class="cn">6</span>,IN4=<span class="cn">7</span>,ENB=<span class="cn">11</span>;
+<span class="ck">const int</span> SPD=<span class="cn">180</span>;
+
+<span class="ck">void</span> <span class="cf">mA</span>(<span class="ck">int</span> s){ <span class="cf">digitalWrite</span>(IN1,s><span class="cn">0</span>); <span class="cf">digitalWrite</span>(IN2,s<<span class="cn">0</span>); <span class="cf">analogWrite</span>(ENA,<span class="cf">abs</span>(s)); }
+<span class="ck">void</span> <span class="cf">mB</span>(<span class="ck">int</span> s){ <span class="cf">digitalWrite</span>(IN3,s><span class="cn">0</span>); <span class="cf">digitalWrite</span>(IN4,s<<span class="cn">0</span>); <span class="cf">analogWrite</span>(ENB,<span class="cf">abs</span>(s)); }
+
+<span class="ck">void</span> <span class="cf">setup</span>(){ <span class="ck">for</span>(<span class="ck">int</span> p:{IN1,IN2,ENA,IN3,IN4,ENB}) <span class="cf">pinMode</span>(p,<span class="ci">OUTPUT</span>); <span class="cf">Serial</span>.<span class="cf">begin</span>(<span class="cn">115200</span>); <span class="cf">Serial</span>.<span class="cf">println</span>(<span class="cs">"W=fwd S=back A=left D=right X=stop"</span>); }
+
+<span class="ck">void</span> <span class="cf">loop</span>(){
+  <span class="ck">if</span>(<span class="cf">Serial</span>.<span class="cf">available</span>()){
+    <span class="ck">char</span> c=<span class="cf">Serial</span>.<span class="cf">read</span>();
+    <span class="ck">if</span>(c=='w'||c=='W')      { <span class="cf">mA</span>(SPD);  <span class="cf">mB</span>(SPD);  }
+    <span class="ck">else if</span>(c=='s'||c=='S') { <span class="cf">mA</span>(-SPD); <span class="cf">mB</span>(-SPD); }
+    <span class="ck">else if</span>(c=='a'||c=='A') { <span class="cf">mA</span>(-SPD); <span class="cf">mB</span>(SPD);  }
+    <span class="ck">else if</span>(c=='d'||c=='D') { <span class="cf">mA</span>(SPD);  <span class="cf">mB</span>(-SPD); }
+    <span class="ck">else</span>                    { <span class="cf">mA</span>(<span class="cn">0</span>);    <span class="cf">mB</span>(<span class="cn">0</span>);    }
+  }
+}</pre>
+    </div>
+  </div>
+
+  <div class="tsec d5" id="d5_t4">
+    <div class="topic-head"><div class="topic-icon">🧭</div><div class="topic-info"><div class="topic-title">Day 5 Project — Obstacle Avoiding Robot</div><div class="topic-sub">HC-SR04 on front · Stop → reverse → random turn → go</div></div><div class="topic-dur">~50 min</div></div>
+
+    <!-- ANIMATION: Obstacle avoidance state machine -->
+    <div class="anim-wrap d5">
+      <div class="anim-label"><b>ANIMATION</b> · Obstacle avoidance state machine: Forward → Detect → Stop → Reverse → Turn</div>
+      <canvas id="anim_avoid" width="860" height="220"></canvas>
+    </div>
+
+    <div class="cw">
+      <div class="ct2"><div class="cdts"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div><span class="cfn">avoid_bot.ino — Day 5 Project: Autonomous navigation</span><button class="cpb" onclick="copyCode(this)">Copy</button></div>
+      <pre><span class="ck">const int</span> IN1=<span class="cn">4</span>,IN2=<span class="cn">5</span>,ENA=<span class="cn">3</span>,IN3=<span class="cn">6</span>,IN4=<span class="cn">7</span>,ENB=<span class="cn">11</span>;
+<span class="ck">const int</span> TRIG=<span class="cn">8</span>,ECHO=<span class="cn">9</span>;
+
+<span class="ck">void</span> <span class="cf">fwd</span>(){ <span class="cf">digitalWrite</span>(IN1,<span class="cn">1</span>);<span class="cf">digitalWrite</span>(IN2,<span class="cn">0</span>);<span class="cf">analogWrite</span>(ENA,<span class="cn">180</span>);<span class="cf">digitalWrite</span>(IN3,<span class="cn">1</span>);<span class="cf">digitalWrite</span>(IN4,<span class="cn">0</span>);<span class="cf">analogWrite</span>(ENB,<span class="cn">180</span>); }
+<span class="ck">void</span> <span class="cf">rev</span>(){ <span class="cf">digitalWrite</span>(IN1,<span class="cn">0</span>);<span class="cf">digitalWrite</span>(IN2,<span class="cn">1</span>);<span class="cf">analogWrite</span>(ENA,<span class="cn">180</span>);<span class="cf">digitalWrite</span>(IN3,<span class="cn">0</span>);<span class="cf">digitalWrite</span>(IN4,<span class="cn">1</span>);<span class="cf">analogWrite</span>(ENB,<span class="cn">180</span>); }
+<span class="ck">void</span> <span class="cf">trn</span>(){ <span class="cf">digitalWrite</span>(IN1,<span class="cn">1</span>);<span class="cf">digitalWrite</span>(IN2,<span class="cn">0</span>);<span class="cf">analogWrite</span>(ENA,<span class="cn">200</span>);<span class="cf">digitalWrite</span>(IN3,<span class="cn">0</span>);<span class="cf">digitalWrite</span>(IN4,<span class="cn">1</span>);<span class="cf">analogWrite</span>(ENB,<span class="cn">200</span>); }
+<span class="ck">void</span> <span class="cf">stp</span>(){ <span class="cf">analogWrite</span>(ENA,<span class="cn">0</span>); <span class="cf">analogWrite</span>(ENB,<span class="cn">0</span>); }
+<span class="ck">long</span> <span class="cf">ping</span>(){ <span class="cf">digitalWrite</span>(TRIG,<span class="cn">0</span>);<span class="cf">delayMicroseconds</span>(<span class="cn">2</span>);<span class="cf">digitalWrite</span>(TRIG,<span class="cn">1</span>);<span class="cf">delayMicroseconds</span>(<span class="cn">10</span>);<span class="cf">digitalWrite</span>(TRIG,<span class="cn">0</span>); <span class="ck">return</span> <span class="cf">constrain</span>(<span class="cf">pulseIn</span>(ECHO,<span class="cn">1</span>)/<span class="cn">58</span>,<span class="cn">0</span>,<span class="cn">200</span>); }
+
+<span class="ck">void</span> <span class="cf">setup</span>(){ <span class="ck">for</span>(<span class="ck">int</span> p:{IN1,IN2,ENA,IN3,IN4,ENB,TRIG}) <span class="cf">pinMode</span>(p,<span class="ci">OUTPUT</span>); <span class="cf">pinMode</span>(ECHO,<span class="ci">INPUT</span>); <span class="cf">randomSeed</span>(<span class="cf">analogRead</span>(<span class="cn">A3</span>)); }
+
+<span class="ck">void</span> <span class="cf">loop</span>(){
+  <span class="ck">if</span>(<span class="cf">ping</span>() > <span class="cn">20</span>) { <span class="cf">fwd</span>(); }
+  <span class="ck">else</span> {
+    <span class="cf">stp</span>(); <span class="cf">delay</span>(<span class="cn">200</span>);
+    <span class="cf">rev</span>(); <span class="cf">delay</span>(<span class="cn">400</span>);
+    <span class="cf">trn</span>(); <span class="cf">delay</span>(<span class="cf">random</span>(<span class="cn">300</span>,<span class="cn">700</span>));
+  }
+  <span class="cf">delay</span>(<span class="cn">50</span>);
+}</pre>
+    </div>
+    <div class="qs"><div class="q-lbl">Day 5 Check</div>
+      <div class="q"><span class="qn">1</span>Why use random(300,700) for turn duration instead of a fixed value?</div>
+      <div class="q"><span class="qn">2</span>Both motors at SPD=180 but car drifts right. Which motor is faster? How do you fix it in code?</div>
+    </div>
+  </div>
+</div>
+<!-- ══════════════════════════════════════════════
+     DAY 6 — IOT & WIFI
+══════════════════════════════════════════════ -->
+<div class="dsec d6" id="day_d6">
+  <div class="dayh d6">
+    <div class="day-ic">🌐</div>
+    <div class="day-ey d6">Day 6 of 7</div>
+    <div class="day-ti d6">IoT — Connect to the Internet</div>
+    <div class="day-de">Your sensor data goes LIVE on the internet today! Using the ESP32's built-in WiFi, you'll send temperature readings to ThingSpeak and view them as a live graph from anywhere in the world. Then you'll control an LED from the cloud.</div>
+    <div class="day-meta">
+      <span class="day-badge">⏱ 3 hours</span>
+      <span class="day-badge">🌐 Requires WiFi</span>
+      <span class="day-badge">🔧 New: ESP32, ThingSpeak account</span>
+    </div>
+  </div>
+  <div class="topic-nav d6">
+    <button class="tnb d6 on" onclick="showTopic('d6','t1',this)">🌐 What is IoT?</button>
+    <button class="tnb d6" onclick="showTopic('d6','t2',this)">📶 WiFi Connect</button>
+    <button class="tnb d6" onclick="showTopic('d6','t3',this)">☁️ ThingSpeak Upload</button>
+    <button class="tnb d6" onclick="showTopic('d6','t4',this)">🕹️ Cloud Control</button>
+  </div>
+
+  <div class="tsec d6 on" id="d6_t1">
+    <div class="topic-head"><div class="topic-icon">🌐</div><div class="topic-info"><div class="topic-title">What is IoT?</div><div class="topic-sub">Internet of Things · ESP32 · IoT data stack</div></div><div class="topic-dur">~25 min</div></div>
+    <div class="intro d6" data-emoji="🌐">
+      <div class="intro-head">👋 Your sensor — visible anywhere on Earth</div>
+      <p>The <strong>Internet of Things</strong> means everyday objects connected to the internet. Smart watches upload heart rate. Farm sensors report soil moisture. Factory machines predict failures. Today you join this network!</p>
+      <p>We switch from Arduino UNO to <strong>ESP32</strong> — same programming style but with built-in WiFi + Bluetooth, 240MHz speed, and 3.3V logic.</p>
+    </div>
+
+    <!-- ANIMATION: IoT data flow Device → Cloud → Phone -->
+    <div class="anim-wrap d6">
+      <div class="anim-label"><b>ANIMATION</b> · IoT data flow: Sensor → ESP32 → WiFi → Cloud → Your phone</div>
+      <canvas id="anim_iot_flow" width="860" height="220"></canvas>
+    </div>
+
+    <div class="iot-stack">
+      <div class="il il-1"><span class="il-ic">🌡️</span><div><div class="il-n">DEVICE LAYER</div><div class="il-d">ESP32 + DHT11 sensor — reads temperature every 30 seconds</div></div></div>
+      <div class="il il-a">↕ WiFi / HTTP</div>
+      <div class="il il-2"><span class="il-ic">☁️</span><div><div class="il-n">CLOUD LAYER</div><div class="il-d">ThingSpeak — stores data, draws charts, triggers alerts</div></div></div>
+      <div class="il il-a">↕ Browser / Phone</div>
+      <div class="il il-3"><span class="il-ic">📱</span><div><div class="il-n">USER LAYER</div><div class="il-d">You see live graphs and can send commands back to the device</div></div></div>
+    </div>
+  </div>
+
+  <div class="tsec d6" id="d6_t2">
+    <div class="topic-head"><div class="topic-icon">📶</div><div class="topic-info"><div class="topic-title">ESP32 WiFi Connection</div><div class="topic-sub">WiFi.begin() · WL_CONNECTED · IP address</div></div><div class="topic-dur">~25 min</div></div>
+
+    <!-- ANIMATION: WiFi handshake sequence -->
+    <div class="anim-wrap d6">
+      <div class="anim-label"><b>ANIMATION</b> · WiFi connection handshake — ESP32 joining a network</div>
+      <canvas id="anim_wifi" width="860" height="200"></canvas>
+    </div>
+
+    <div class="cw">
+      <div class="ct2"><div class="cdts"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div><span class="cfn">wifi_connect.ino — Connect ESP32 to WiFi</span><button class="cpb" onclick="copyCode(this)">Copy</button></div>
+      <pre>#include &lt;<span class="ci">WiFi</span>.h&gt;
+<span class="ck">const char</span>* ssid = <span class="cs">"YOUR_WIFI_NAME"</span>;  <span class="cm">// ← change!</span>
+<span class="ck">const char</span>* pass = <span class="cs">"YOUR_PASSWORD"</span>;   <span class="cm">// ← change!</span>
+
+<span class="ck">void</span> <span class="cf">setup</span>() {
+  <span class="cf">Serial</span>.<span class="cf">begin</span>(<span class="cn">115200</span>);
+  <span class="ci">WiFi</span>.<span class="cf">begin</span>(ssid, pass);
+  <span class="cf">Serial</span>.<span class="cf">print</span>(<span class="cs">"Connecting"</span>);
+  <span class="ck">while</span> (<span class="ci">WiFi</span>.<span class="cf">status</span>() != <span class="ci">WL_CONNECTED</span>) {
+    <span class="cf">delay</span>(<span class="cn">500</span>); <span class="cf">Serial</span>.<span class="cf">print</span>(<span class="cs">"."</span>);
+  }
+  <span class="cf">Serial</span>.<span class="cf">println</span>(<span class="cs">"\n✅ Connected! IP: "</span> + <span class="ci">WiFi</span>.<span class="cf">localIP</span>().<span class="cf">toString</span>());
+}
+<span class="ck">void</span> <span class="cf">loop</span>() {
+  <span class="cf">Serial</span>.<span class="cf">println</span>(<span class="cs">"Signal: "</span> + <span class="ck">String</span>(<span class="ci">WiFi</span>.<span class="cf">RSSI</span>()) + <span class="cs">" dBm"</span>);
+  <span class="cf">delay</span>(<span class="cn">5000</span>);
+}</pre>
+    </div>
+    <div class="fact-strip">
+      <div class="fact f-pu"><strong>Board setting:</strong> Tools → Board → ESP32 Dev Module. Upload speed: 115200.</div>
+      <div class="fact f-pu"><strong>BOOT button:</strong> Hold while clicking Upload if ESP32 won't enter programming mode.</div>
+      <div class="fact f-pu"><strong>3.3V only!</strong> ESP32 pins are NOT 5V tolerant. Never connect 5V signals directly.</div>
+    </div>
+  </div>
+
+  <div class="tsec d6" id="d6_t3">
+    <div class="topic-head"><div class="topic-icon">☁️</div><div class="topic-info"><div class="topic-title">ThingSpeak — Send Data to the Cloud</div><div class="topic-sub">Account setup · API key · HTTP GET upload · Live chart</div></div><div class="topic-dur">~50 min</div></div>
+    <div class="intro d6" data-emoji="☁️">
+      <div class="intro-head">🌐 Setup ThingSpeak (do this first!)</div>
+      <p>1. Go to <strong>thingspeak.com</strong> → Sign up for free<br>
+      2. Channels → New Channel → Name it "AeroBot Station"<br>
+      3. Add Field 1: "Temperature (°C)", Field 2: "Humidity (%)"<br>
+      4. Save Channel → go to API Keys tab → copy your <strong>Write API Key</strong></p>
+    </div>
+    <div class="cw">
+      <div class="ct2"><div class="cdts"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div><span class="cfn">thingspeak_upload.ino — Day 6 Project: IoT Weather Station</span><button class="cpb" onclick="copyCode(this)">Copy</button></div>
+      <pre>#include &lt;<span class="ci">WiFi</span>.h&gt;
+#include &lt;<span class="ci">HTTPClient</span>.h&gt;
+#include &lt;<span class="ci">DHT</span>.h&gt;
+
+<span class="ck">const char</span>* ssid=<span class="cs">"YOUR_WIFI"</span>, *pass=<span class="cs">"YOUR_PASS"</span>;
+<span class="ck">const char</span>* key=<span class="cs">"YOUR_WRITE_API_KEY"</span>; <span class="cm">// ← from ThingSpeak</span>
+<span class="ci">DHT</span> dht(<span class="cn">4</span>,<span class="ci">DHT11</span>);
+
+<span class="ck">void</span> <span class="cf">setup</span>(){
+  <span class="cf">Serial</span>.<span class="cf">begin</span>(<span class="cn">115200</span>); dht.<span class="cf">begin</span>();
+  <span class="ci">WiFi</span>.<span class="cf">begin</span>(ssid,pass);
+  <span class="ck">while</span>(<span class="ci">WiFi</span>.<span class="cf">status</span>()!=<span class="ci">WL_CONNECTED</span>){<span class="cf">delay</span>(<span class="cn">500</span>);<span class="cf">Serial</span>.<span class="cf">print</span>(<span class="cs">"."</span>);}
+  <span class="cf">Serial</span>.<span class="cf">println</span>(<span class="cs">"\n🌐 Weather station online!"</span>);
+}
+<span class="ck">void</span> <span class="cf">loop</span>(){
+  <span class="ck">float</span> t=dht.<span class="cf">readTemperature</span>(), h=dht.<span class="cf">readHumidity</span>();
+  <span class="cf">Serial</span>.<span class="cf">printf</span>(<span class="cs">"Temp: %.1f°C  Humidity: %.1f%%\n"</span>,t,h);
+  <span class="ci">HTTPClient</span> http;
+  <span class="ck">String</span> url=<span class="ck">String</span>(<span class="cs">"http://api.thingspeak.com/update?api_key="</span>)
+            +key+<span class="cs">"&field1="</span>+t+<span class="cs">"&field2="</span>+h;
+  http.<span class="cf">begin</span>(url);
+  <span class="ck">int</span> code=http.<span class="cf">GET</span>();
+  <span class="cf">Serial</span>.<span class="cf">println</span>(code==<span class="cn">200</span>?<span class="cs">"✅ Uploaded!"</span>:<span class="cs">"❌ Error: "</span>+<span class="ck">String</span>(code));
+  http.<span class="cf">end</span>();
+  <span class="cf">delay</span>(<span class="cn">20000</span>); <span class="cm">// ThingSpeak free: min 15 sec between uploads</span>
+}</pre>
+    </div>
+    <div class="hl hl-pu"><strong>HTTP 200 = success! 🎉</strong> Open your ThingSpeak channel — you should see live data points appearing every 20 seconds. Click "Public View" and share the link. Your sensor data is now visible anywhere on Earth.</div>
+  </div>
+
+  <div class="tsec d6" id="d6_t4">
+    <div class="topic-head"><div class="topic-icon">🕹️</div><div class="topic-info"><div class="topic-title">Cloud Control — Internet Controls Hardware</div><div class="topic-sub">Read ThingSpeak field · Toggle LED from browser · Two-way IoT</div></div><div class="topic-dur">~40 min</div></div>
+    <div class="intro d6" data-emoji="🕹️">
+      <div class="intro-head">👋 Control hardware from the internet!</div>
+      <p>Set Field 3 in ThingSpeak to "1" via browser → ESP32 reads it → LED turns on. Set to "0" → LED turns off. This is the <strong>full IoT loop</strong>: physical → cloud → physical. Smart home switches, irrigation controllers, and industrial systems all work this way.</p>
+    </div>
+
+    <!-- ANIMATION: Two-way IoT loop -->
+    <div class="anim-wrap d6">
+      <div class="anim-label"><b>ANIMATION</b> · Two-way IoT: upload data UP ↑ and receive commands DOWN ↓</div>
+      <canvas id="anim_twoway" width="860" height="210"></canvas>
+    </div>
+
+    <div class="cw">
+      <div class="ct2"><div class="cdts"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div><span class="cfn">cloud_control.ino — Control LED from internet</span><button class="cpb" onclick="copyCode(this)">Copy</button></div>
+      <pre>#include &lt;<span class="ci">WiFi</span>.h&gt;
+#include &lt;<span class="ci">HTTPClient</span>.h&gt;
+<span class="ck">const char</span>* ssid=<span class="cs">"YOUR_WIFI"</span>,*pass=<span class="cs">"YOUR_PASS"</span>;
+<span class="ck">const char</span>* readKey=<span class="cs">"YOUR_READ_KEY"</span>, *chID=<span class="cs">"YOUR_CHANNEL_ID"</span>;
+<span class="ck">const int</span> LED=<span class="cn">2</span>;
+<span class="ck">void</span> <span class="cf">setup</span>(){ <span class="cf">Serial</span>.<span class="cf">begin</span>(<span class="cn">115200</span>); <span class="cf">pinMode</span>(LED,<span class="ci">OUTPUT</span>); <span class="ci">WiFi</span>.<span class="cf">begin</span>(ssid,pass); <span class="ck">while</span>(<span class="ci">WiFi</span>.<span class="cf">status</span>()!=<span class="ci">WL_CONNECTED</span>)<span class="cf">delay</span>(<span class="cn">500</span>); <span class="cf">Serial</span>.<span class="cf">println</span>(<span class="cs">"Ready!"</span>); }
+<span class="ck">void</span> <span class="cf">loop</span>(){
+  <span class="ci">HTTPClient</span> http;
+  http.<span class="cf">begin</span>(<span class="ck">String</span>(<span class="cs">"https://api.thingspeak.com/channels/"</span>)+chID+<span class="cs">"/fields/3/last.txt?api_key="</span>+readKey);
+  <span class="ck">if</span>(http.<span class="cf">GET</span>()==<span class="cn">200</span>){
+    <span class="ck">String</span> cmd=http.<span class="cf">getString</span>(); cmd.<span class="cf">trim</span>();
+    <span class="cf">digitalWrite</span>(LED,cmd==<span class="cs">"1"</span>?<span class="ci">HIGH</span>:<span class="ci">LOW</span>);
+    <span class="cf">Serial</span>.<span class="cf">println</span>(<span class="cs">"Command: "</span>+cmd);
+  }
+  http.<span class="cf">end</span>(); <span class="cf">delay</span>(<span class="cn">15000</span>);
+}</pre>
+    </div>
+    <div class="qs"><div class="q-lbl">Day 6 Check</div>
+      <div class="q"><span class="qn">1</span>Draw the complete data flow: DHT11 sensor → ESP32 → ??? → ??? → your phone shows temperature.</div>
+      <div class="q"><span class="qn">2</span>Why does ThingSpeak limit uploads to one every 15 seconds on the free tier?</div>
+    </div>
+  </div>
+</div>
+<!-- ══════════════════════════════════════════════
+     DAY 7 — FINAL PROJECT & SHOWCASE
+══════════════════════════════════════════════ -->
+<div class="dsec d7" id="day_d7">
+  <div class="dayh d7">
+    <div class="day-ic">🏆</div>
+    <div class="day-ey d7">Day 7 of 7</div>
+    <div class="day-ti d7">Final Project &amp; Showcase</div>
+    <div class="day-de">The grand finale! Choose your challenge project, build it, and present it to the class and invited guests. Combine skills from all 7 days into one working system. You've gone from zero to building internet-connected robots in a single week. Be proud — this is real engineering! 🎉</div>
+    <div class="day-meta">
+      <span class="day-badge">⏱ 3+ hours</span>
+      <span class="day-badge">🏆 Showcase event</span>
+      <span class="day-badge">🎓 Certificate ceremony</span>
+    </div>
+  </div>
+  <div class="topic-nav d7">
+    <button class="tnb d7 on" onclick="showTopic('d7','t1',this)">💡 Choose Project</button>
+    <button class="tnb d7" onclick="showTopic('d7','t2',this)">🔨 Build &amp; Debug</button>
+    <button class="tnb d7" onclick="showTopic('d7','t3',this)">🎤 Present</button>
+    <button class="tnb d7" onclick="showTopic('d7','t4',this)">📚 Week Review</button>
+  </div>
+
+  <div class="tsec d7 on" id="d7_t1">
+    <div class="topic-head"><div class="topic-icon">💡</div><div class="topic-info"><div class="topic-title">Choose Your Final Project</div><div class="topic-sub">Pick a challenge · Plan · Component list · Must use 3+ days' skills</div></div><div class="topic-dur">~30 min</div></div>
+    <div class="intro d7" data-emoji="🏆">
+      <div class="intro-head">🏆 Rules: Must use skills from 3+ different days</div>
+      <p>Your project must <strong>sense</strong> something, <strong>think</strong> about it, and <strong>act</strong> on it. It must be demoable in 3 minutes. Simple and working beats complex and broken!</p>
+    </div>
+
+    <!-- ANIMATION: Project ideas galaxy — orbiting nodes -->
+    <div class="anim-wrap d7">
+      <div class="anim-label"><b>ANIMATION</b> · Project ideas — each combines skills from multiple days</div>
+      <canvas id="anim_projects" width="860" height="280"></canvas>
+    </div>
+
+    <div class="fact-strip">
+      <div class="fact f-gn"><strong>🌿 Smart Plant Monitor:</strong> Soil moisture sensor + relay pump + OLED display + ThingSpeak upload. (Days 1,3,6 skills)</div>
+      <div class="fact f-gn"><strong>🔭 Radar Robot:</strong> Car chassis + servo radar arm + IoT distance data upload. (Days 4,5,6 skills)</div>
+      <div class="fact f-gn"><strong>🌦️ Weather Station:</strong> DHT11 + LDR light sensor + OLED display + ThingSpeak live dashboard. (Days 1,3,6 skills)</div>
+      <div class="fact f-gn"><strong>🚗 IoT Car:</strong> Obstacle-avoiding car that uploads distance readings to ThingSpeak. (Days 5,6 skills)</div>
+      <div class="fact f-gn"><strong>💡 Your Own Idea!</strong> Discuss with instructor. If it uses sensors + actuators + code = valid project!</div>
+    </div>
+    <div class="try-it d7">
+      <div class="ti-head"><span class="ti-ic">📝</span><span class="ti-ti">Project Planning Template</span></div>
+      <div class="ti-body">Answer these before touching any hardware:
+        <ol>
+          <li><strong>One sentence:</strong> "My project senses ___ , decides ___ , and acts by ___."</li>
+          <li><strong>Components needed:</strong> List every part with which pin it connects to.</li>
+          <li><strong>Day skills used:</strong> List which days' topics appear in your project.</li>
+          <li><strong>Minimum working version:</strong> What's the simplest version that still works?</li>
+          <li><strong>Demo plan:</strong> What will you show in 3 minutes?</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="tsec d7" id="d7_t2">
+    <div class="topic-head"><div class="topic-icon">🔨</div><div class="topic-info"><div class="topic-title">Build, Code &amp; Debug</div><div class="topic-sub">Work time · Debug checklist · Component-by-component testing</div></div><div class="topic-dur">~75 min</div></div>
+    <div class="intro d7" data-emoji="🐛">
+      <div class="intro-head">🐛 When something doesn't work...</div>
+      <p>Every engineer hits bugs. The secret is a <strong>systematic approach</strong> — not random guessing. Use this checklist every time something misbehaves.</p>
+    </div>
+
+    <!-- ANIMATION: Debug flowchart -->
+    <div class="anim-wrap d7">
+      <div class="anim-label"><b>ANIMATION</b> · Systematic debugging flow — never guess, always test one thing at a time</div>
+      <canvas id="anim_debug" width="860" height="240"></canvas>
+    </div>
+
+    <ul class="steps">
+      <li><span class="sn">1</span><span><strong>Power check:</strong> Is the board powered? Is the LED on? Is USB connected?</span></li>
+      <li><span class="sn">2</span><span><strong>Serial Monitor:</strong> Open it. Any error messages? What are your sensor values printing?</span></li>
+      <li><span class="sn">3</span><span><strong>Wiring check:</strong> Every wire to the correct pin? Check against your circuit diagram.</span></li>
+      <li><span class="sn">4</span><span><strong>Isolate:</strong> Test each component separately. Does the sensor work alone? Does the motor work alone?</span></li>
+      <li><span class="sn">5</span><span><strong>Print everything:</strong> Add Serial.println() before and after every step to trace where it goes wrong.</span></li>
+      <li><span class="sn">6</span><span><strong>Read the error:</strong> IDE error messages include line numbers. Go to that line first.</span></li>
+    </ul>
+    <div class="hl hl-gn"><strong>80% working is a success!</strong> A project that does 80% of what you planned AND you can explain it is better than a project that crashes. Focus on making the core feature reliable first.</div>
+  </div>
+
+  <div class="tsec d7" id="d7_t3">
+    <div class="topic-head"><div class="topic-icon">🎤</div><div class="topic-info"><div class="topic-title">Present Your Project</div><div class="topic-sub">3-minute presentation · Live demo · Q&amp;A</div></div><div class="topic-dur">~45 min</div></div>
+    <div class="intro d7" data-emoji="🎤">
+      <div class="intro-head">🎤 Your 3-minute structure</div>
+      <p>Speak clearly. Look at the audience. Show the Sense→Think→Act loop in your demo. Answer questions confidently — <em>"I'm not sure, but I think..."</em> is a perfectly good answer!</p>
+    </div>
+    <div class="fact-strip">
+      <div class="fact f-gn"><strong>0:00 – 0:20 · The Hook:</strong> "Imagine if..." — describe the problem your project solves.</div>
+      <div class="fact f-gn"><strong>0:20 – 1:00 · Live Demo:</strong> Show it working. Point to SENSE, THINK, ACT as it runs.</div>
+      <div class="fact f-gn"><strong>1:00 – 2:00 · How It Works:</strong> Explain the key component and the key code concept.</div>
+      <div class="fact f-gn"><strong>2:00 – 2:30 · What You Learned:</strong> The hardest bug and how you solved it.</div>
+      <div class="fact f-gn"><strong>2:30 – 3:00 · What's Next:</strong> One thing you'd add with more time.</div>
+    </div>
+  </div>
+
+  <div class="tsec d7" id="d7_t4">
+    <div class="topic-head"><div class="topic-icon">📚</div><div class="topic-info"><div class="topic-title">Week Review — What You Now Know</div><div class="topic-sub">7 days · 7 skills · What comes next</div></div><div class="topic-dur">~20 min</div></div>
+    <div class="intro d7" data-emoji="🎓">
+      <div class="intro-head">🎓 You just learned skills most adults don't have!</div>
+      <p>In 7 days you went from zero to building <strong>internet-connected robots</strong>. That's the same foundation used by professional engineers, IoT developers, and robotics researchers worldwide.</p>
+    </div>
+
+    <!-- ANIMATION: Skills timeline all 7 days -->
+    <div class="anim-wrap d7">
+      <div class="anim-label"><b>ANIMATION</b> · Your learning journey — 7 days, 7 skills unlocked</div>
+      <canvas id="anim_timeline" width="860" height="200"></canvas>
+    </div>
+
+    <div class="fact-strip">
+      <div class="fact f-ye"><strong>Day 1 ⚡</strong> Ohm's Law · Breadboard circuits · Arduino IDE · setup() and loop() · digitalWrite · analogWrite</div>
+      <div class="fact f-or"><strong>Day 2 🐍</strong> Python variables · if/elif/else · for/while loops · functions · robot simulator</div>
+      <div class="fact f-pk"><strong>Day 3 📡</strong> Serial Monitor · Button debounce · Potentiometer + map() · HC-SR04 distance · DHT11 temperature</div>
+      <div class="fact f-te"><strong>Day 4 ✋</strong> Servo motors · Servo library · Pot-to-servo control · Radar arm project</div>
+      <div class="fact f-bl"><strong>Day 5 🚗</strong> L298N motor driver · Chassis assembly · Differential drive · Obstacle avoidance</div>
+      <div class="fact f-pu"><strong>Day 6 🌐</strong> ESP32 WiFi · ThingSpeak upload · HTTP GET · Cloud-controlled LED · IoT data stack</div>
+      <div class="fact f-gn"><strong>Day 7 🏆</strong> Project planning · Systematic debugging · 3-minute technical presentation</div>
+    </div>
+    <div class="hl hl-gn"><strong>What to explore next:</strong> Arduino project kit at home (₹800–1500 on Amazon) · Free courses: Arduino.cc tutorials, Tinkercad circuits · Next level: Aerolab 8-Week Deep Dive program · Competitions: First Lego League, National Robotics Championship</div>
+    <div class="qs"><div class="q-lbl">Final Reflection</div>
+      <div class="q"><span class="qn">1</span>What was the single most surprising thing you built or learned this week?</div>
+      <div class="q"><span class="qn">2</span>Name one real-world problem you'd like to solve with the skills you now have.</div>
+      <div class="q"><span class="qn">3</span>What will you build first at home?</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end #ct -->
+<script>
+/* ═══════════════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════════════ */
+function showDay(did, btn) {
+  document.querySelectorAll('.dsec').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('.dnb').forEach(b => b.classList.remove('on'));
+  document.getElementById('day_' + did).classList.add('on');
+  btn.classList.add('on');
+  var dayEl = document.getElementById('day_' + did);
+  dayEl.querySelectorAll('.tsec').forEach(t => t.classList.remove('on'));
+  var first = dayEl.querySelector('.tsec');
+  if (first) first.classList.add('on');
+  dayEl.querySelectorAll('.tnb').forEach(b => b.classList.remove('on'));
+  var firstBtn = dayEl.querySelector('.tnb');
+  if (firstBtn) firstBtn.classList.add('on');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  startVisibleAnims();
+}
+
+function showTopic(did, tid, btn) {
+  var dayEl = document.getElementById('day_' + did);
+  dayEl.querySelectorAll('.tsec').forEach(t => t.classList.remove('on'));
+  dayEl.querySelectorAll('.tnb').forEach(b => b.classList.remove('on'));
+  document.getElementById(did + '_' + tid).classList.add('on');
+  btn.classList.add('on');
+  window.scrollTo({ top: document.getElementById('daynav').offsetTop - 2, behavior: 'smooth' });
+  startVisibleAnims();
+}
+
+function copyCode(btn) {
+  var pre = btn.closest('.cw').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText || pre.textContent).then(() => {
+    var orig = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    btn.style.color = '#22c55e';
+    btn.style.borderColor = '#22c55e';
+    setTimeout(() => { btn.textContent = orig; btn.style.color = ''; btn.style.borderColor = ''; }, 1800);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ANIMATION ENGINE
+═══════════════════════════════════════════════════════════ */
+const _anims = {};
+let _t = 0;
+
+function regAnim(id, drawFn) { _anims[id] = { draw: drawFn, raf: null, running: false }; }
+
+function startAnim(id) {
+  const a = _anims[id]; if (!a || a.running) return;
+  a.running = true;
+  function tick() {
+    if (!a.running) return;
+    const c = document.getElementById(id);
+    if (!c) { a.running = false; return; }
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    a.draw(ctx, c.width, c.height, _t);
+    _t += 0.016;
+    a.raf = requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+function stopAnim(id) {
+  const a = _anims[id]; if (!a) return;
+  a.running = false;
+  if (a.raf) cancelAnimationFrame(a.raf);
+}
+
+function SP(id, key, val) { if (_anims[id]) _anims[id][key] = val; }
+
+function startVisibleAnims() {
+  Object.keys(_anims).forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const vis = el.closest('.tsec') ? el.closest('.tsec').classList.contains('on') && el.closest('.dsec').classList.contains('on')
+                                    : el.closest('.dsec') && el.closest('.dsec').classList.contains('on');
+    vis ? startAnim(id) : stopAnim(id);
+  });
+}
+
+/* ═══════ COLOUR HELPERS ═══════ */
+const C = {
+  bg:'#07090f', sf:'#0e1420', sf2:'#131b2a', br:'#1e2a40',
+  ye:'#ffe033', or:'#ff8c33', pk:'#ff4da6', te:'#00e5b0',
+  bl:'#4a9eff', pu:'#c084fc', gn:'#22c55e', re:'#ff5e5e',
+  mt:'#5a6a88', tx:'#edf2ff'
+};
+function hex2rgba(hex, a) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+function pill(ctx, x, y, w, h, r, fill, stroke) {
+  ctx.beginPath(); ctx.roundRect(x,y,w,h,r);
+  if (fill) { ctx.fillStyle=fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle=stroke; ctx.lineWidth=1.5; ctx.stroke(); }
+}
+function label(ctx, text, x, y, color='#5a6a88', size=11, weight='700', font="'Nunito',sans-serif") {
+  ctx.fillStyle=color; ctx.font=`${weight} ${size}px ${font}`; ctx.textAlign='center'; ctx.fillText(text,x,y);
+}
+function mono(ctx, text, x, y, color='#9ee0c5', size=11) {
+  ctx.fillStyle=color; ctx.font=`700 ${size}px 'Space Mono',monospace`; ctx.textAlign='center'; ctx.fillText(text,x,y);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 1 — WATER PIPE ANALOGY
+═══════════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════
+   DAY 1 — WATER PIPE ANALOGY  (h=200)
+   Layout: top band = boxes, pipe runs at y=135, bottom = formula
+═══════════════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 1 — WATER PIPE ANALOGY  (h=240)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_water', (ctx, W, H, t) => {
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const items=[
+    {label:'BATTERY',    sub:'Water Pump',    color:C.ye, x:80},
+    {label:'VOLTAGE (V)',sub:'Pressure',       color:C.or, x:230},
+    {label:'RESISTANCE', sub:'Narrow Pipe',   color:C.pk, x:400},
+    {label:'CURRENT (I)',sub:'Flow Rate',      color:C.te, x:580},
+    {label:'LED/MOTOR',  sub:'Waterwheel',    color:C.bl, x:750},
+  ];
+  const boxH=58, boxW=130, boxY=20, pipeY=155, pipeH=26;
+
+  // Pipe
+  ctx.fillStyle='#060d1a'; ctx.fillRect(30,pipeY-pipeH/2,W-60,pipeH);
+  ctx.strokeStyle=C.br; ctx.lineWidth=1.5; ctx.strokeRect(30,pipeY-pipeH/2,W-60,pipeH);
+
+  // Water particles
+  for(let i=0;i<18;i++){
+    const p=((i/18)+t*0.17)%1;
+    ctx.beginPath(); ctx.arc(34+p*(W-68), pipeY+Math.sin(p*7+t*2)*4, 4,0,Math.PI*2);
+    ctx.fillStyle=`rgba(74,158,255,${0.35+0.5*Math.sin(p*Math.PI)})`; ctx.fill();
+  }
+
+  items.forEach((item,i)=>{
+    const bx=item.x-boxW/2, by=boxY;
+    pill(ctx,bx,by,boxW,boxH,8,hex2rgba(item.color,.13),hex2rgba(item.color,.5));
+    label(ctx,item.label, item.x, by+22, item.color, 11,'800');
+    label(ctx,item.sub,   item.x, by+40, C.mt,       10,'600');
+    ctx.strokeStyle=hex2rgba(item.color,.5); ctx.lineWidth=1.5; ctx.setLineDash([3,4]);
+    ctx.beginPath(); ctx.moveTo(item.x,by+boxH); ctx.lineTo(item.x,pipeY-pipeH/2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(item.x,pipeY,5,0,Math.PI*2); ctx.fillStyle=item.color; ctx.fill();
+    if(i<items.length-1){
+      ctx.fillStyle=C.mt; ctx.font='bold 14px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('→',(item.x+items[i+1].x)/2,pipeY+5);
+    }
+  });
+  label(ctx,'Ohm\'s Law:  I = V ÷ R   ·   more voltage = more flow   ·   more resistance = less flow',
+    W/2,H-14,C.ye,11,'700');
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 1 — OHM'S LAW INTERACTIVE  (h=200)
+═══════════════════════════════════════════════════════════ */
+(function(){
+  let voltage=5, resistance=220, dragging=null;
+  function draw(ctx,W,H,t){
+    ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+    const current=(voltage/resistance)*1000, safe=current<=40;
+
+    // Voltage slider
+    const vx=30,vy=52,vw=220,vh=10,vR=(voltage-1)/11;
+    label(ctx,'VOLTAGE', vx+vw/2, vy-14, C.mt, 9,'700');
+    pill(ctx,vx,vy,vw,vh,5,C.sf2,C.br);
+    if(vR>0) pill(ctx,vx,vy,vw*vR,vh,5,C.ye);
+    ctx.beginPath(); ctx.arc(vx+vw*vR,vy+vh/2,12,0,Math.PI*2);
+    ctx.fillStyle=C.ye; ctx.fill(); ctx.strokeStyle='#07090f'; ctx.lineWidth=2; ctx.stroke();
+    mono(ctx,voltage.toFixed(0)+'V', vx+vw/2, vy+38, C.ye, 18);
+    label(ctx,'(1–12V)', vx+vw/2, vy+56, C.mt, 9,'600');
+
+    // Resistance slider
+    const rx=270,ry=52,rw=220,rh=10,rR=(resistance-50)/950;
+    label(ctx,'RESISTANCE', rx+rw/2, ry-14, C.mt, 9,'700');
+    pill(ctx,rx,ry,rw,rh,5,C.sf2,C.br);
+    if(rR>0) pill(ctx,rx,ry,rw*rR,rh,5,C.pk);
+    ctx.beginPath(); ctx.arc(rx+rw*rR,ry+rh/2,12,0,Math.PI*2);
+    ctx.fillStyle=C.pk; ctx.fill(); ctx.strokeStyle='#07090f'; ctx.lineWidth=2; ctx.stroke();
+    mono(ctx,resistance.toFixed(0)+'Ω', rx+rw/2, ry+38, C.pk, 18);
+    label(ctx,'(50–1000Ω)', rx+rw/2, ry+56, C.mt, 9,'600');
+
+    // Current result
+    const cx2=560,cw=140,ch=100;
+    pill(ctx,cx2,20,cw,ch,10,hex2rgba(safe?C.gn:C.re,.14),hex2rgba(safe?C.gn:C.re,.5));
+    label(ctx,'CURRENT (I)', cx2+cw/2, 40,  C.mt,             9,'700');
+    mono(ctx,current.toFixed(1)+' mA',  cx2+cw/2, 78,  safe?C.gn:C.re, 22);
+    label(ctx,safe?'✅ Safe for LED':'⚠️ Too high!', cx2+cw/2, 98, safe?C.gn:C.re, 10,'700');
+
+    // LED bulb
+    const lx=790,ly=H/2;
+    const g=Math.min(current/40,1);
+    const gr=ctx.createRadialGradient(lx,ly,6,lx,ly,58);
+    gr.addColorStop(0,`rgba(255,224,51,${g*.9})`); gr.addColorStop(1,'rgba(255,224,51,0)');
+    ctx.beginPath(); ctx.arc(lx,ly,58,0,Math.PI*2); ctx.fillStyle=gr; ctx.fill();
+    ctx.beginPath(); ctx.arc(lx,ly,22,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,224,51,${.08+g*.88})`; ctx.fill();
+    ctx.strokeStyle=C.ye; ctx.lineWidth=2; ctx.stroke();
+    label(ctx,'LED',lx,ly+36,C.mt,10,'700');
+
+    label(ctx,'I = V ÷ R  ·  drag sliders above',W/2,H-10,C.mt,10,'600');
+  }
+  regAnim('anim_ohm',draw);
+  function gc(){ return document.getElementById('anim_ohm'); }
+  function gp(e,c){ const r=c.getBoundingClientRect(),sx=c.width/r.width; return ((e.touches?e.touches[0].clientX:e.clientX)-r.left)*sx; }
+  document.addEventListener('mousedown',e=>{ const c=gc(); if(e.target===c){ const x=gp(e,c); if(x>=30&&x<=260)dragging='v'; else if(x>=270&&x<=500)dragging='r'; }});
+  document.addEventListener('mousemove',e=>{ if(!dragging)return; e.preventDefault(); const c=gc(); if(!c)return; const x=gp(e,c); if(dragging==='v')voltage=Math.max(1,Math.min(12,1+((x-30)/220)*11)); if(dragging==='r')resistance=Math.max(50,Math.min(1000,50+((x-270)/220)*950)); });
+  document.addEventListener('mouseup',()=>dragging=null);
+  document.addEventListener('touchstart',e=>{ const c=gc(); if(e.target===c){ const x=gp(e,c); if(x>=30&&x<=260)dragging='v'; else if(x>=270&&x<=500)dragging='r'; }},{passive:false});
+  document.addEventListener('touchmove',e=>{ if(!dragging)return; e.preventDefault(); const c=gc(); if(!c)return; const x=gp(e,c); if(dragging==='v')voltage=Math.max(1,Math.min(12,1+((x-30)/220)*11)); if(dragging==='r')resistance=Math.max(50,Math.min(1000,50+((x-270)/220)*950)); },{passive:false});
+  document.addEventListener('touchend',()=>dragging=null);
+})();
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 1 — BREADBOARD  (h=260)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_breadboard', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const bbX=18,bbY=14,bbW=W-36,bbH=H-28;
+  pill(ctx,bbX,bbY,bbW,bbH,10,'#060d10',C.br);
+
+  // Power rails
+  const rw=20,ri=10,rt=bbY+12,rH=bbH-24;
+  pill(ctx,bbX+ri,rt,rw,rH,4,'rgba(255,60,60,.15)','rgba(255,60,60,.6)');
+  label(ctx,'+',bbX+ri+rw/2,rt+rH/2+5,'#ff5e5e',13,'900');
+  pill(ctx,bbX+bbW-ri-rw,rt,rw,rH,4,'rgba(60,120,255,.15)','rgba(60,120,255,.6)');
+  label(ctx,'−',bbX+bbW-ri-rw/2,rt+rH/2+5,'#4a9eff',13,'900');
+
+  // Rows
+  const areaL=bbX+ri+rw+14, areaR=bbX+bbW-ri-rw-14;
+  const rows=[
+    {color:C.ye, active:true,  note:'Row 1 — all 5 holes connected →'},
+    {color:C.mt, active:false, note:''},
+    {color:C.mt, active:false, note:''},
+    {color:C.pk, active:true,  note:'Row 4 — separate, NOT linked to row 1'},
+    {color:C.mt, active:false, note:''},
+  ];
+  const rSpacing=Math.floor((bbH-40)/5), firstY=bbY+32;
+  rows.forEach((row,ri2)=>{
+    const ry=firstY+ri2*rSpacing;
+    for(let hx=areaL;hx<=areaR;hx+=26){
+      ctx.beginPath(); ctx.arc(hx,ry,5,0,Math.PI*2);
+      ctx.fillStyle=row.active?hex2rgba(row.color,.8):'#0a1525'; ctx.fill();
+      ctx.strokeStyle=row.active?row.color:'#1e2a40'; ctx.lineWidth=1; ctx.stroke();
+    }
+    if(row.active){
+      const prog=(t*.25+(ri2*.5))%1;
+      ctx.beginPath(); ctx.arc(areaL+prog*(areaR-areaL),ry,8,0,Math.PI*2);
+      ctx.fillStyle=hex2rgba(row.color,.55+.3*Math.sin(t*4)); ctx.fill();
+      label(ctx,row.note,areaL+(areaR-areaL)/2+60,ry+4,row.color,10,'700');
+    }
+  });
+  label(ctx,'Rows connect horizontally  ·  Power rails run full length vertically  ·  No soldering needed!',
+    W/2,H-10,C.mt,10,'600');
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 1 — LED CIRCUIT FLOW  (h=220)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_led_circuit', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const parts=[
+    {x:80,  label:'BATTERY', sub:'9V (+)',    color:C.ye, shape:'rect'},
+    {x:230, label:'RESISTOR',sub:'220Ω',      color:C.or, shape:'rect'},
+    {x:410, label:'LED (+)', sub:'long leg',  color:C.pk, shape:'circle'},
+    {x:570, label:'LED (−)', sub:'short leg', color:C.bl, shape:'circle'},
+    {x:720, label:'GND',     sub:'0V',        color:C.te, shape:'rect'},
+  ];
+  const wireY=100;
+  label(ctx,'Current flows:  Battery(+)  →  Resistor  →  LED  →  GND',W/2,18,C.mt,10,'600');
+
+  ctx.strokeStyle='#1a2a40'; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(30,wireY); ctx.lineTo(W-30,wireY); ctx.stroke();
+
+  for(let i=0;i<14;i++){
+    const p=((i/14)+t*.22)%1;
+    ctx.beginPath(); ctx.arc(34+p*(W-68),wireY,5,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,224,51,${.3+.65*Math.sin(p*Math.PI)})`; ctx.fill();
+  }
+  const lg=.35+.35*Math.sin(t*2.5);
+  ctx.beginPath(); ctx.arc(490,wireY,36,0,Math.PI*2);
+  ctx.fillStyle=`rgba(255,77,166,${lg*.35})`; ctx.fill();
+
+  parts.forEach(p=>{
+    if(p.shape==='circle'){
+      ctx.beginPath(); ctx.arc(p.x,wireY,22,0,Math.PI*2);
+      ctx.fillStyle=hex2rgba(p.color,.18); ctx.fill();
+      ctx.strokeStyle=p.color; ctx.lineWidth=2.5; ctx.stroke();
+    } else {
+      pill(ctx,p.x-28,wireY-19,56,38,7,hex2rgba(p.color,.18),p.color);
+    }
+    label(ctx,p.label, p.x, wireY+44, p.color, 11,'800');
+    label(ctx,p.sub,   p.x, wireY+60, C.mt,    9, '600');
+  });
+  [[172,202],[308,380],[452,520],[612,680]].forEach(([a,b])=>{
+    ctx.fillStyle=C.mt; ctx.font='bold 14px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('→',(a+b)/2,wireY+3);
+  });
+  label(ctx,'Electrons move from − to +  ·  Conventional current flows + to −',W/2,H-12,C.mt,10,'600');
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 1 — SENSE→THINK→ACT  (h=200)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_sta', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const nodes=[
+    {x:150,  label:'SENSE',  sub:'Sensors (input)',   color:C.te, icon:'📡'},
+    {x:W/2,  label:'THINK',  sub:'Arduino program',   color:C.ye, icon:'🧠'},
+    {x:W-150,label:'ACT',    sub:'Actuators (output)',color:C.or, icon:'⚙️'},
+  ];
+  const ny=90, nr=42;
+
+  [[nodes[0],nodes[1],C.te],[nodes[1],nodes[2],C.ye]].forEach(([a,b,col])=>{
+    ctx.strokeStyle=hex2rgba(col,.3); ctx.lineWidth=2; ctx.setLineDash([6,6]);
+    ctx.beginPath(); ctx.moveTo(a.x+nr+4,ny); ctx.lineTo(b.x-nr-4,ny); ctx.stroke();
+    ctx.setLineDash([]);
+    const prog=((t*.38)+(a===nodes[0]?0:.5))%1;
+    const px=a.x+nr+8+prog*(b.x-a.x-2*nr-16);
+    ctx.beginPath(); ctx.arc(px,ny,8,0,Math.PI*2); ctx.fillStyle=col; ctx.fill();
+  });
+
+  ctx.strokeStyle=hex2rgba(C.bl,.35); ctx.lineWidth=1.5; ctx.setLineDash([4,5]);
+  ctx.beginPath(); ctx.moveTo(nodes[2].x,ny+nr+6);
+  ctx.quadraticCurveTo(W/2,H-18,nodes[0].x,ny+nr+6); ctx.stroke(); ctx.setLineDash([]);
+  label(ctx,'continuous feedback loop',W/2,H-8,C.bl,9,'600');
+
+  nodes.forEach(n=>{
+    const pulse=.85+.15*Math.sin(t*1.8);
+    ctx.beginPath(); ctx.arc(n.x,ny,nr*pulse*1.15,0,Math.PI*2);
+    ctx.fillStyle=hex2rgba(n.color,.06); ctx.fill();
+    ctx.beginPath(); ctx.arc(n.x,ny,nr,0,Math.PI*2);
+    ctx.fillStyle=hex2rgba(n.color,.16); ctx.fill();
+    ctx.strokeStyle=n.color; ctx.lineWidth=2; ctx.stroke();
+    ctx.font='22px sans-serif'; ctx.textAlign='center'; ctx.fillText(n.icon,n.x,ny+8);
+    label(ctx,n.label, n.x, ny-nr-14, n.color, 14,'900');
+    label(ctx,n.sub,   n.x, ny+nr+18, C.mt,   10,'600');
+  });
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 1 — SETUP() / LOOP()  (h=180)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_setup_loop', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const loopCount=Math.floor(t*1.4)%9999+1;
+  const bY=14, bH=H-28, sW=240;
+
+  pill(ctx,14,bY,sW,bH,10,hex2rgba(C.ye,.09),hex2rgba(C.ye,.42));
+  label(ctx,'void setup()',  14+sW/2, bY+24, C.ye, 14,'900');
+  label(ctx,'Runs ONCE at boot', 14+sW/2, bY+46, C.mt, 10,'600');
+  ctx.font='30px sans-serif'; ctx.textAlign='center'; ctx.fillText('✅',14+sW/2,bY+bH/2+10);
+  label(ctx,'Done — never again', 14+sW/2, bY+bH-20, C.gn, 10,'700');
+
+  const arY=bY+bH/2;
+  ctx.strokeStyle=C.mt; ctx.lineWidth=2; ctx.setLineDash([5,5]);
+  ctx.beginPath(); ctx.moveTo(14+sW+8,arY); ctx.lineTo(14+sW+36,arY); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle=C.mt;
+  ctx.beginPath(); ctx.moveTo(14+sW+34,arY-5); ctx.lineTo(14+sW+44,arY); ctx.lineTo(14+sW+34,arY+5); ctx.fill();
+
+  const lX=14+sW+54, lW=W-lX-14;
+  const lp=.5+.5*Math.sin(t*3);
+  pill(ctx,lX,bY,lW,bH,10,hex2rgba(C.or,.08),hex2rgba(C.or,.28+lp*.18));
+  label(ctx,'void loop()',          lX+lW/2, bY+24, C.or, 14,'900');
+  label(ctx,'Runs FOREVER — never stops', lX+lW/2, bY+46, C.mt, 10,'600');
+  mono(ctx,'iteration #'+loopCount,       lX+lW/2, bY+bH/2+6,  C.or, 16);
+  label(ctx,'⟳ cycling now…',             lX+lW/2, bY+bH-20,   C.mt, 10,'600');
+
+  const ang=t*2.2, scx=lX+lW/2, scy=bY+bH/2+6, sr=54;
+  ctx.strokeStyle=hex2rgba(C.or,.45); ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(scx,scy,sr,ang,ang+Math.PI*1.55); ctx.stroke();
+  const ax=scx+sr*Math.cos(ang+Math.PI*1.55), ay=scy+sr*Math.sin(ang+Math.PI*1.55);
+  ctx.beginPath(); ctx.arc(ax,ay,4,0,Math.PI*2); ctx.fillStyle=C.or; ctx.fill();
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 1 — PWM BREATHING  (h=200)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_pwm', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const brightness=(Math.sin(t*1.1)+1)/2;
+  const pwmVal=Math.round(brightness*255);
+
+  const wx=18,wy=28,ww=400,wh=100;
+  label(ctx,'PWM Signal — analogWrite(9, '+pwmVal+')',wx+ww/2,wy-12,C.mt,9,'700');
+  ctx.strokeStyle=C.br; ctx.lineWidth=1; ctx.strokeRect(wx,wy,ww,wh);
+  ctx.strokeStyle=C.ye; ctx.lineWidth=2; ctx.beginPath();
+  for(let i=0;i<=ww;i++){
+    const on=((i/ww*8)%1)<brightness;
+    const py=on?wy+8:wy+wh-8;
+    i===0?ctx.moveTo(wx+i,py):ctx.lineTo(wx+i,py);
+  }
+  ctx.stroke();
+  label(ctx,`Duty: ${Math.round(brightness*100)}%  →  avg ${(brightness*5).toFixed(1)}V output`,
+    wx+ww/2,wy+wh+20,C.ye,11,'800');
+
+  const lx=630,ly=H/2-4;
+  const gr=ctx.createRadialGradient(lx,ly,8,lx,ly,64);
+  gr.addColorStop(0,`rgba(255,224,51,${brightness*.92})`); gr.addColorStop(1,'rgba(255,224,51,0)');
+  ctx.beginPath(); ctx.arc(lx,ly,64,0,Math.PI*2); ctx.fillStyle=gr; ctx.fill();
+  ctx.beginPath(); ctx.arc(lx,ly,26,0,Math.PI*2);
+  ctx.fillStyle=`rgba(255,224,51,${.08+brightness*.88})`; ctx.fill();
+  ctx.strokeStyle=C.ye; ctx.lineWidth=2; ctx.stroke();
+  label(ctx,'LED brightness',lx,ly+44,C.mt,10,'700');
+  mono(ctx,pwmVal+'/255',lx,ly+62,C.ye,14);
+
+  label(ctx,'analogWrite pins: 3,5,6,9,10,11  ·  0=OFF  128=50%  255=full ON',W/2,H-10,C.mt,10,'600');
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 2 — VARIABLES  (h=200)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_variables', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const vars=[
+    {name:'robot_name',val:'"AeroBot"',type:'String',color:C.or},
+    {name:'battery',   val:'87',       type:'int',   color:C.ye},
+    {name:'speed',     val:'150',      type:'int',   color:C.te},
+    {name:'is_running',val:'True',     type:'bool',  color:C.pk},
+  ];
+  const n=vars.length, mg=18, colW=(W-mg*2)/n;
+  const bW=colW-18, bH=118, bY=28;
+
+  vars.forEach((v,i)=>{
+    const cx=mg+i*colW+colW/2, bx=cx-bW/2;
+    const pulse=.12+.08*Math.sin(t*1.4+i*.9);
+    pill(ctx,bx,bY,bW,bH,10,hex2rgba(v.color,pulse),hex2rgba(v.color,.5));
+    // name tag
+    const tw=bW-10, tx=bx+5, ty=bY-22;
+    pill(ctx,tx,ty,tw,22,5,v.color);
+    label(ctx,v.name, cx,ty+14,'#07090f',9,'900');
+    // type badge
+    pill(ctx,cx-32,bY+14,64,20,4,hex2rgba(v.color,.25));
+    label(ctx,v.type, cx,bY+27,v.color,9,'800');
+    // value
+    mono(ctx,v.val, cx,bY+70,C.tx,14);
+    label(ctx,'stored value', cx,bY+95,C.mt,9,'600');
+  });
+  label(ctx,'Variables = named boxes in memory — each holds one value of a specific type',W/2,H-10,C.mt,10,'600');
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 2 — IF/ELSE  (h=260)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_ifelse', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const dist=5+60*((Math.sin(t*.55)+1)/2), di=Math.round(dist);
+  let decision,dc;
+  if(dist<5){decision='🛑 STOP+REVERSE';dc=C.re;}
+  else if(dist<20){decision='⚠️ SLOW+TURN';dc=C.or;}
+  else if(dist<50){decision='🟡 CAUTION';dc=C.ye;}
+  else{decision='✅ FULL SPEED';dc=C.gn;}
+
+  // Distance badge
+  pill(ctx,14,14,160,56,8,hex2rgba(C.bl,.14),hex2rgba(C.bl,.45));
+  label(ctx,'distance =',88,34,C.mt,9,'700');
+  mono(ctx,di+' cm',88,58,C.bl,20);
+
+  const boxes=[
+    {cond:'if dist < 5',    res:'🛑 STOP',     color:C.re},
+    {cond:'elif dist < 20', res:'⚠️  SLOW',    color:C.or},
+    {cond:'elif dist < 50', res:'🟡 CAUTION',  color:C.ye},
+    {cond:'else',           res:'✅ FULL SPEED',color:C.gn},
+  ];
+  const bW=174,bH=74,bGap=14,bY=90,totW=boxes.length*bW+(boxes.length-1)*bGap;
+  const bX0=(W-totW)/2;
+
+  boxes.forEach((b,i)=>{
+    const active=(i===0&&dist<5)||(i===1&&dist>=5&&dist<20)||(i===2&&dist>=20&&dist<50)||(i===3&&dist>=50);
+    const bx=bX0+i*(bW+bGap);
+    pill(ctx,bx,bY,bW,bH,9,hex2rgba(b.color,active?.25:.06),hex2rgba(b.color,active?.9:.28));
+    if(active){ ctx.strokeStyle=hex2rgba(b.color,.6+.4*Math.sin(t*5)); ctx.lineWidth=2; ctx.strokeRect(bx-2,bY-2,bW+4,bH+4); }
+    label(ctx,b.cond, bx+bW/2, bY+24, active?b.color:C.mt, 9,'800');
+    label(ctx,b.res,  bx+bW/2, bY+52, active?b.color:C.mt,12,'900');
+    if(i<boxes.length-1){ ctx.fillStyle=C.mt; ctx.font='bold 14px sans-serif'; ctx.textAlign='center'; ctx.fillText('→',bx+bW+bGap/2,bY+bH/2+5); }
+  });
+
+  // Result
+  pill(ctx,14,H-46,W-28,32,7,hex2rgba(dc,.16),dc);
+  label(ctx,'Robot decides: '+decision, W/2, H-27, dc, 12,'800');
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 2 — FOR vs WHILE  (h=220)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_loops', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const mid=W/2-4;
+
+  // FOR side
+  const forStep=Math.floor(t*1.1)%6;
+  pill(ctx,10,10,mid-16,H-20,10,hex2rgba(C.or,.07),hex2rgba(C.or,.28));
+  label(ctx,'for step in range(5)', mid/2, 34, C.or, 13,'900');
+  label(ctx,'KNOWN count — runs exactly 5 times', mid/2, 54, C.mt, 9,'600');
+  const sw=36,sh=36,sGap=8, sTotal=5*sw+4*sGap, sX0=mid/2-sTotal/2;
+  for(let i=0;i<5;i++){
+    const bx=sX0+i*(sw+sGap);
+    pill(ctx,bx,76,sw,sh,6,hex2rgba(C.or,i<=forStep?.3:.08),hex2rgba(C.or,i<=forStep?.9:.3));
+    label(ctx,i.toString(),bx+sw/2,76+sh/2+5,i<=forStep?C.or:C.mt,13,'900');
+  }
+  label(ctx,'Step '+forStep+' executing →', mid/2, 132, C.or, 11,'700');
+  label(ctx,'for = you know exactly how many times', mid/2, H-14, C.or, 9,'600');
+
+  ctx.strokeStyle=C.br; ctx.lineWidth=1; ctx.setLineDash([4,6]);
+  ctx.beginPath(); ctx.moveTo(mid,16); ctx.lineTo(mid,H-16); ctx.stroke(); ctx.setLineDash([]);
+
+  // WHILE side
+  const battery=Math.max(0,100-((t*18)%130));
+  const rCX=mid+8+(W-mid-8)/2;
+  pill(ctx,mid+8,10,W-mid-18,H-20,10,hex2rgba(C.bl,.07),hex2rgba(C.bl,.28));
+  label(ctx,'while battery > 20', rCX, 34, C.bl, 13,'900');
+  label(ctx,'UNKNOWN end — runs until condition false', rCX, 54, C.mt, 9,'600');
+  const barX=mid+24,barY=76,barW=W-mid-40,barH=26;
+  pill(ctx,barX,barY,barW,barH,5,C.sf2,C.br);
+  const bc=battery>50?C.gn:battery>25?C.ye:C.re;
+  if(battery>0) pill(ctx,barX,barY,barW*(battery/100),barH,5,bc);
+  mono(ctx,Math.round(battery)+'%',barX+barW/2,barY+17,C.tx,12);
+  label(ctx,battery>20?'⚡ Condition TRUE — running…':'🛑 Condition FALSE — stopped',
+    rCX,124,battery>20?C.gn:C.re,11,'700');
+  label(ctx,'while = runs until condition becomes false', rCX, H-14, C.bl, 9,'600');
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 2 — FUNCTIONS  (h=200)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_functions', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const calls=[
+    {fn:'move("forward",10)',input:'direction\n"forward"\nsteps: 10',output:'🤖 Moving\nforward\n10 steps',color:C.or},
+    {fn:'calc_current(5,220)',input:'voltage\n5 V\nresist. 220Ω',output:'23.0 mA\n✅ Safe\nfor LED',color:C.te},
+  ];
+  const ci=Math.floor(t*.38)%calls.length, c=calls[ci], phase=(t*.38)%1;
+  const mg=14,gap=14,bW=(W-mg*2-gap*2)/3,bH=H-32,bY=18;
+
+  const inX=mg, fnX=mg+bW+gap, outX=mg+bW*2+gap*2;
+  pill(ctx,inX,bY,bW,bH,10,hex2rgba(C.bl,.12),hex2rgba(C.bl,.42));
+  label(ctx,'INPUT',         inX+bW/2,bY+20,C.bl,11,'900');
+  label(ctx,'(parameters)',  inX+bW/2,bY+36,C.mt, 9,'600');
+  c.input.split('\n').forEach((l,i)=>mono(ctx,l,inX+bW/2,bY+66+i*22,C.bl,11));
+
+  const fp=.08+.05*Math.sin(t*3);
+  pill(ctx,fnX,bY,bW,bH,10,hex2rgba(c.color,fp),hex2rgba(c.color,.55));
+  label(ctx,'def '+c.fn.split('(')[0]+'(…)', fnX+bW/2,bY+20,c.color,10,'900');
+  label(ctx,'code runs here',               fnX+bW/2,bY+36,C.mt,  9,'600');
+  ctx.font='26px sans-serif'; ctx.textAlign='center'; ctx.fillText('⚙️',fnX+bW/2,bY+bH/2+8);
+
+  pill(ctx,outX,bY,bW,bH,10,hex2rgba(C.gn,.12),hex2rgba(C.gn,.42));
+  label(ctx,'OUTPUT',        outX+bW/2,bY+20,C.gn,11,'900');
+  label(ctx,'(return value)',outX+bW/2,bY+36,C.mt, 9,'600');
+  c.output.split('\n').forEach((l,i)=>mono(ctx,l,outX+bW/2,bY+66+i*22,C.gn,11));
+
+  if(phase<.5){ const ap=phase*2; ctx.beginPath(); ctx.arc(inX+bW+ap*gap,bY+bH/2,8,0,Math.PI*2); ctx.fillStyle=C.bl; ctx.fill(); }
+  else { const ap=(phase-.5)*2; ctx.beginPath(); ctx.arc(fnX+bW+ap*gap,bY+bH/2,8,0,Math.PI*2); ctx.fillStyle=C.gn; ctx.fill(); }
+  label(ctx,'Calling: '+c.fn,W/2,H-8,C.mt,10,'700');
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 3 — BOUNCE  (h=220)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_bounce', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const midY=H/2, sL=34, sR=W-34;
+
+  label(ctx,'RAW (no debounce) — one press = many false reads!',W/2,16,C.re,10,'700');
+  const rT=26,rB=midY-16;
+  ctx.strokeStyle=C.re; ctx.lineWidth=2; ctx.beginPath();
+  for(let i=0;i<=sR-sL;i++){
+    const pct=i/(sR-sL), inP=pct>.3&&pct<.62;
+    const hi=inP&&Math.abs(Math.sin((pct-.3)*90))>.65;
+    const py=hi?rT+8:rB-8;
+    i===0?ctx.moveTo(sL+i,py):ctx.lineTo(sL+i,py);
+  }
+  ctx.stroke();
+  ctx.fillStyle=C.mt; ctx.textAlign='right'; ctx.font='8px Space Mono,monospace';
+  ctx.fillText('HIGH',sL-2,rT+12); ctx.fillText('LOW',sL-2,rB-4); ctx.textAlign='center';
+
+  ctx.strokeStyle=C.br; ctx.lineWidth=1; ctx.setLineDash([5,5]);
+  ctx.beginPath(); ctx.moveTo(sL,midY); ctx.lineTo(sR,midY); ctx.stroke(); ctx.setLineDash([]);
+
+  label(ctx,'DEBOUNCED (delay 250ms) — one press = one clean pulse ✅',W/2,midY+14,C.gn,10,'700');
+  const cT=midY+22,cB=H-16;
+  ctx.strokeStyle=C.gn; ctx.lineWidth=2; ctx.beginPath();
+  for(let i=0;i<=sR-sL;i++){
+    const pct=i/(sR-sL), hi=pct>.32&&pct<.58;
+    const py=hi?cT+8:cB-8;
+    i===0?ctx.moveTo(sL+i,py):ctx.lineTo(sL+i,py);
+  }
+  ctx.stroke();
+  ctx.fillStyle=C.mt; ctx.textAlign='right'; ctx.font='8px Space Mono,monospace';
+  ctx.fillText('HIGH',sL-2,cT+12); ctx.fillText('LOW',sL-2,cB-4); ctx.textAlign='center';
+
+  const sx=sL+((t*.1)%1)*(sR-sL);
+  ctx.strokeStyle=hex2rgba(C.pk,.55); ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(sx,10); ctx.lineTo(sx,H-10); ctx.stroke();
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 3 — POT→MAP→LED  (h=210)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_pot', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const ka=Math.sin(t*.75)*.7, ratio=(ka+.7)/1.4;
+  const raw=Math.round(ratio*1023), mapped=Math.round(ratio*255);
+  const ky=H/2-8;
+
+  // Knob
+  const kx=110;
+  ctx.beginPath(); ctx.arc(kx,ky,40,0,Math.PI*2);
+  ctx.fillStyle=C.sf2; ctx.fill(); ctx.strokeStyle=C.pk; ctx.lineWidth=2.5; ctx.stroke();
+  const la=ka+Math.PI/2;
+  ctx.strokeStyle=C.pk; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(kx,ky); ctx.lineTo(kx+Math.cos(la)*32,ky+Math.sin(la)*32); ctx.stroke();
+  label(ctx,'POTENTIOMETER',kx,ky+56,C.pk,10,'800');
+  label(ctx,'analogRead(A0)',kx,ky+72,C.mt, 9,'600');
+  mono(ctx,raw.toString(),  kx,ky+92,C.pk,18);
+  label(ctx,'range 0–1023', kx,ky+108,C.mt, 9,'600');
+
+  // Wire + packet
+  ctx.strokeStyle=hex2rgba(C.mt,.4); ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(kx+42,ky); ctx.lineTo(W/2-68,ky); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W/2+68,ky); ctx.lineTo(W-170,ky); ctx.stroke();
+  const pkX=kx+42+((t*.4)%1)*(W-170-kx-42);
+  ctx.beginPath(); ctx.arc(pkX,ky,8,0,Math.PI*2); ctx.fillStyle=C.ye; ctx.fill();
+
+  // map() box
+  const mW=124,mH=52;
+  pill(ctx,W/2-mW/2,ky-mH/2,mW,mH,9,hex2rgba(C.ye,.12),hex2rgba(C.ye,.5));
+  label(ctx,'map()',          W/2,ky-7,C.ye,14,'900');
+  label(ctx,'0–1023 → 0–255',W/2,ky+11,C.mt, 9,'600');
+
+  // LED
+  const lx=W-110;
+  const gr=ctx.createRadialGradient(lx,ky,7,lx,ky,62);
+  gr.addColorStop(0,`rgba(255,224,51,${ratio*.9})`); gr.addColorStop(1,'rgba(255,224,51,0)');
+  ctx.beginPath(); ctx.arc(lx,ky,62,0,Math.PI*2); ctx.fillStyle=gr; ctx.fill();
+  ctx.beginPath(); ctx.arc(lx,ky,24,0,Math.PI*2);
+  ctx.fillStyle=`rgba(255,224,51,${.08+ratio*.88})`; ctx.fill();
+  ctx.strokeStyle=C.ye; ctx.lineWidth=2; ctx.stroke();
+  label(ctx,'LED (pin 9)',          lx,ky+42,C.mt,10,'700');
+  label(ctx,'analogWrite(9, '+mapped+')',lx,ky+58,C.ye,10,'800');
+  label(ctx,'brightness: '+Math.round(ratio*100)+'%',lx,ky+72,C.mt,9,'600');
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 3 — ULTRASONIC SONAR  (h=220)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_sonar', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const sX=86,sY=105, wallX=Math.round(430+140*Math.abs(Math.sin(t*.45)));
+
+  // Sensor
+  pill(ctx,sX-36,sY-34,72,68,8,hex2rgba(C.pk,.15),C.pk);
+  label(ctx,'HC-SR04',sX,sY-48,C.pk,10,'800');
+  label(ctx,'TRIG',sX-14,sY,C.ye,8,'700');
+  label(ctx,'ECHO',sX+14,sY,C.te,8,'700');
+
+  // Wall
+  ctx.fillStyle=C.sf2; ctx.fillRect(wallX,H*.12,16,H*.76);
+  ctx.strokeStyle=C.br; ctx.lineWidth=1.5; ctx.strokeRect(wallX,H*.12,16,H*.76);
+  label(ctx,'OBJECT',wallX+8,H*.12-10,C.mt,9,'700');
+
+  // Distance ruler
+  const rY=28;
+  ctx.strokeStyle=hex2rgba(C.mt,.4); ctx.lineWidth=1; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(sX+38,rY); ctx.lineTo(wallX,rY); ctx.stroke(); ctx.setLineDash([]);
+  const dcm=Math.round((wallX-sX-38)/3.2);
+  label(ctx,dcm+' cm',(sX+38+wallX)/2,rY-8,C.mt,10,'700');
+
+  // Pulse animation
+  const cycle=t%3.4;
+  if(cycle<1.3){
+    const p=cycle/1.3, px=sX+40+p*(wallX-sX-40);
+    for(let i=0;i<3;i++){ ctx.beginPath(); ctx.arc(px-i*15,sY,9-i*2,0,Math.PI*2); ctx.fillStyle=`rgba(255,77,166,${.8-i*.22})`; ctx.fill(); }
+  } else if(cycle<2.6){
+    const p=(cycle-1.3)/1.3, px=wallX-p*(wallX-sX-40);
+    for(let i=0;i<3;i++){ ctx.beginPath(); ctx.arc(px+i*15,sY,9-i*2,0,Math.PI*2); ctx.fillStyle=`rgba(0,229,176,${.8-i*.22})`; ctx.fill(); }
+  }
+
+  const status=cycle<1.3?'TRIG pulse sent →':cycle<2.6?'← ECHO returning | pulseIn() timing…':'✅ distance = pulseIn() ÷ 58 = '+dcm+' cm';
+  const sc=cycle<1.3?C.pk:cycle<2.6?C.te:C.gn;
+  pill(ctx,14,H-36,W-28,26,5,hex2rgba(sc,.12),hex2rgba(sc,.4));
+  label(ctx,status,W/2,H-19,sc,11,'800');
+  label(ctx,'pulseIn(ECHO,HIGH) ÷ 58 = distance in cm  ·  Speed of sound = 343 m/s',(sX+wallX)/2+80,H*0.82,C.mt,9,'600');
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 4 — SERVO vs DC  (h=250)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_servo_vs_dc', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const mid=W/2;
+
+  pill(ctx,10,10,mid-18,H-20,10,hex2rgba(C.or,.07),hex2rgba(C.or,.28));
+  label(ctx,'DC MOTOR',     mid/2, 34, C.or, 15,'900');
+  label(ctx,'Open-loop — no position sensor', mid/2, 56, C.mt, 9,'600');
+  const dcX=mid/2,dcY=130;
+  ctx.beginPath(); ctx.arc(dcX,dcY,38,0,Math.PI*2);
+  ctx.fillStyle=hex2rgba(C.or,.14); ctx.fill(); ctx.strokeStyle=C.or; ctx.lineWidth=2.5; ctx.stroke();
+  ctx.strokeStyle=C.or; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(dcX,dcY); const sa=t*3.2;
+  ctx.lineTo(dcX+Math.cos(sa)*30,dcY+Math.sin(sa)*30); ctx.stroke();
+  ctx.beginPath(); ctx.arc(dcX,dcY,5,0,Math.PI*2); ctx.fillStyle=C.or; ctx.fill();
+  label(ctx,'Just spins continuously', dcX,dcY+52,C.mt,10,'600');
+  label(ctx,'⚠️ Push it — it moves!',  dcX,dcY+68,C.re,10,'700');
+  label(ctx,'Cannot hold a position',  dcX,dcY+84,C.mt, 9,'600');
+  label(ctx,'Use for: wheels, fans',   dcX,dcY+100,C.mt,9,'600');
+
+  pill(ctx,mid+8,10,mid-18,H-20,10,hex2rgba(C.te,.07),hex2rgba(C.te,.28));
+  label(ctx,'SERVO MOTOR',   mid+mid/2, 34, C.te, 15,'900');
+  label(ctx,'Closed-loop — built-in position sensor', mid+mid/2, 56, C.mt, 9,'600');
+  const svX=mid+mid/2,svY=130, cmdA=55*Math.sin(t*.65);
+  ctx.beginPath(); ctx.arc(svX,svY,38,0,Math.PI*2);
+  ctx.fillStyle=hex2rgba(C.te,.14); ctx.fill(); ctx.strokeStyle=C.te; ctx.lineWidth=2.5; ctx.stroke();
+  const armR=(cmdA-90)*Math.PI/180;
+  ctx.strokeStyle=C.te; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(svX,svY); ctx.lineTo(svX+Math.cos(armR)*30,svY+Math.sin(armR)*30); ctx.stroke();
+  ctx.beginPath(); ctx.arc(svX,svY,5,0,Math.PI*2); ctx.fillStyle=C.te; ctx.fill();
+  mono(ctx,Math.round(cmdA+90)+'°', svX,svY+52,C.te,18);
+  label(ctx,'✅ Holds commanded angle', svX,svY+72,C.gn,10,'700');
+  label(ctx,'servo.write(angle)',       svX,svY+88,C.mt, 9,'600');
+  label(ctx,'Use for: robot arms, steering',svX,svY+104,C.mt,9,'600');
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 4 — SERVO SWEEP ARC  (h=200)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_servo_sweep', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const angle=(Math.sin(t*.85)+1)/2*180;
+  const cx=W/2, cy=H+14, r=130, rad=(angle-90)*Math.PI/180;
+
+  ctx.strokeStyle=hex2rgba(C.te,.12); ctx.lineWidth=38;
+  ctx.beginPath(); ctx.arc(cx,cy,r,-Math.PI,0); ctx.stroke();
+  ctx.strokeStyle=hex2rgba(C.te,.52); ctx.lineWidth=38;
+  ctx.beginPath(); ctx.arc(cx,cy,r,-Math.PI,rad); ctx.stroke();
+
+  ctx.strokeStyle=C.te; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(rad)*r,cy+Math.sin(rad)*r); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx,cy,10,0,Math.PI*2); ctx.fillStyle=C.te; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx+Math.cos(rad)*r,cy+Math.sin(rad)*r,8,0,Math.PI*2); ctx.fillStyle=C.te; ctx.fill();
+
+  label(ctx,'0°', cx-r-18, cy-10, C.mt, 11,'800');
+  label(ctx,'90°',cx,cy-r-14,C.mt, 11,'800');
+  label(ctx,'180°',cx+r+18,cy-10,C.mt,11,'800');
+  mono(ctx,'servo.write('+Math.round(angle)+')', cx, 24, C.te, 16);
+  label(ctx,'0° = full left  ·  90° = centre  ·  180° = full right', cx, 48, C.mt, 9,'600');
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 4 — POT→SERVO TRACKING  (h=210)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_pot_servo', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const ka=Math.sin(t*.72)*.68, ratio=(ka+.68)/1.36;
+  const raw=Math.round(ratio*1023), angle=Math.round(ratio*180);
+  const ky=H/2-4;
+
+  const kx=100;
+  ctx.beginPath(); ctx.arc(kx,ky,38,0,Math.PI*2);
+  ctx.fillStyle=C.sf2; ctx.fill(); ctx.strokeStyle=C.te; ctx.lineWidth=2.5; ctx.stroke();
+  const la=ka+Math.PI/2;
+  ctx.strokeStyle=C.te; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(kx,ky); ctx.lineTo(kx+Math.cos(la)*30,ky+Math.sin(la)*30); ctx.stroke();
+  label(ctx,'POT',    kx,ky+52,C.te,10,'800');
+  mono(ctx,raw.toString(),kx,ky+70,C.te,16);
+  label(ctx,'0–1023', kx,ky+86,C.mt, 9,'600');
+
+  ctx.strokeStyle=hex2rgba(C.mt,.4); ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(kx+40,ky); ctx.lineTo(W/2-65,ky); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W/2+65,ky); ctx.lineTo(W-165,ky); ctx.stroke();
+  const pkX=kx+40+((t*.4)%1)*(W-165-kx-40);
+  ctx.beginPath(); ctx.arc(pkX,ky,8,0,Math.PI*2); ctx.fillStyle=C.ye; ctx.fill();
+
+  const mW=118,mH=50;
+  pill(ctx,W/2-mW/2,ky-mH/2,mW,mH,9,hex2rgba(C.ye,.12),hex2rgba(C.ye,.5));
+  label(ctx,'map()', W/2,ky-5,C.ye,14,'900');
+  label(ctx,'→ '+angle+'°',W/2,ky+13,C.ye,11,'800');
+
+  const sx=W-104,sy=H+14,sr=76, srad=(angle-90)*Math.PI/180;
+  ctx.strokeStyle=hex2rgba(C.te,.12); ctx.lineWidth=28;
+  ctx.beginPath(); ctx.arc(sx,sy,sr,-Math.PI,0); ctx.stroke();
+  ctx.strokeStyle=hex2rgba(C.te,.55); ctx.lineWidth=28;
+  ctx.beginPath(); ctx.arc(sx,sy,sr,-Math.PI,srad); ctx.stroke();
+  ctx.strokeStyle=C.te; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(sx+Math.cos(srad)*sr,sy+Math.sin(srad)*sr); ctx.stroke();
+  ctx.beginPath(); ctx.arc(sx,sy,8,0,Math.PI*2); ctx.fillStyle=C.te; ctx.fill();
+  label(ctx,'SERVO',   sx,sy-sr-22,C.te,10,'800');
+  mono(ctx,angle+'°', sx,sy-sr-4, C.te,16);
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 4 — RADAR SWEEP  (h=280)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_radar', (ctx,W,H,t)=>{
+  ctx.fillStyle='#020508'; ctx.fillRect(0,0,W,H);
+  const cx=W/2,cy=H-10,maxR=H-22;
+
+  [.33,.66,1].forEach(r=>{
+    ctx.strokeStyle=hex2rgba(C.te,.1); ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(cx,cy,maxR*r,-Math.PI,0); ctx.stroke();
+    label(ctx,Math.round(r*150)+'cm',cx+maxR*r+8,cy-8,C.mt,8,'600');
+  });
+  for(let a=0;a<=180;a+=30){
+    const rad=(a-90)*Math.PI/180;
+    ctx.strokeStyle=hex2rgba(C.te,.09); ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(rad)*maxR,cy+Math.sin(rad)*maxR); ctx.stroke();
+    label(ctx,a+'°',cx+(maxR+18)*Math.cos(rad),cy+(maxR+18)*Math.sin(rad),C.mt,8,'600');
+  }
+
+  [{a:40,d:.42},{a:80,d:.68},{a:115,d:.36},{a:148,d:.78},{a:25,d:.55}].forEach(o=>{
+    const rad=(o.a-90)*Math.PI/180,px=cx+Math.cos(rad)*maxR*o.d,py=cy+Math.sin(rad)*maxR*o.d;
+    ctx.beginPath(); ctx.arc(px,py,7,0,Math.PI*2);
+    ctx.fillStyle=hex2rgba(C.re,.4+.4*Math.sin(t*3+o.a)); ctx.fill();
+    ctx.beginPath(); ctx.arc(px,py,3,0,Math.PI*2); ctx.fillStyle=C.re; ctx.fill();
+  });
+
+  const sw=(t*.7)%Math.PI-Math.PI/2;
+  ctx.save(); ctx.globalAlpha=.18; ctx.fillStyle=C.te;
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,maxR,sw-.28,sw); ctx.closePath(); ctx.fill(); ctx.restore();
+  ctx.strokeStyle=C.te; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(sw)*maxR,cy+Math.sin(sw)*maxR); ctx.stroke();
+
+  mono(ctx,'Scanning: '+Math.round((sw+Math.PI/2)*180/Math.PI)+'°',cx,20,C.te,14);
+  label(ctx,'🔴 detected objects',cx,40,C.re,9,'700');
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 5 — H-BRIDGE  (h=250)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_hbridge', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const states=[
+    {in1:1,in2:0,label:'FORWARD', color:C.gn,dir: 1},
+    {in1:0,in2:1,label:'REVERSE', color:C.re,dir:-1},
+    {in1:0,in2:0,label:'COAST',   color:C.mt,dir: 0},
+  ];
+  const si=Math.floor(t*.55)%states.length, s=states[si];
+  const chipCX=W/2,chipCY=110,chipW=160,chipH=64;
+  pill(ctx,chipCX-chipW/2,chipCY-chipH/2,chipW,chipH,10,hex2rgba(C.bl,.14),C.bl);
+  label(ctx,'L298N',  chipCX,chipCY-10,C.bl,15,'900');
+  label(ctx,'H-Bridge IC',chipCX,chipCY+10,C.mt, 9,'600');
+
+  const ibW=108,ibH=52;
+  const in1X=chipCX-chipW/2-ibW-22, in1Y=chipCY-ibH/2;
+  pill(ctx,in1X,in1Y,ibW,ibH,8,hex2rgba(C.ye,s.in1?.28:.07),hex2rgba(C.ye,s.in1?.9:.3));
+  label(ctx,'IN1',          in1X+ibW/2,in1Y+18,C.ye,11,'800');
+  label(ctx,s.in1?'HIGH':'LOW',in1X+ibW/2,in1Y+34,s.in1?C.ye:C.mt,10,'700');
+  ctx.strokeStyle=hex2rgba(C.ye,.5); ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(in1X+ibW,chipCY); ctx.lineTo(chipCX-chipW/2,chipCY); ctx.stroke();
+
+  const in2X=chipCX+chipW/2+22, in2Y=chipCY-ibH/2;
+  pill(ctx,in2X,in2Y,ibW,ibH,8,hex2rgba(C.or,s.in2?.28:.07),hex2rgba(C.or,s.in2?.9:.3));
+  label(ctx,'IN2',          in2X+ibW/2,in2Y+18,C.or,11,'800');
+  label(ctx,s.in2?'HIGH':'LOW',in2X+ibW/2,in2Y+34,s.in2?C.or:C.mt,10,'700');
+  ctx.strokeStyle=hex2rgba(C.or,.5); ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(in2X,chipCY); ctx.lineTo(chipCX+chipW/2,chipCY); ctx.stroke();
+
+  ctx.strokeStyle=hex2rgba(s.color,.5); ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(chipCX,chipCY+chipH/2); ctx.lineTo(chipCX,168); ctx.stroke();
+
+  const mX=chipCX,mY=192,mR=28;
+  ctx.beginPath(); ctx.arc(mX,mY,mR,0,Math.PI*2);
+  ctx.fillStyle=hex2rgba(s.color,.16); ctx.fill(); ctx.strokeStyle=s.color; ctx.lineWidth=2; ctx.stroke();
+  if(s.dir!==0){
+    const sp=t*3*s.dir;
+    ctx.strokeStyle=s.color; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.moveTo(mX,mY); ctx.lineTo(mX+Math.cos(sp)*22,mY+Math.sin(sp)*22); ctx.stroke();
+    ctx.beginPath(); ctx.arc(mX,mY,4,0,Math.PI*2); ctx.fillStyle=s.color; ctx.fill();
+  }
+  label(ctx,'DC MOTOR',mX,mY+mR+16,C.mt,9,'600');
+
+  pill(ctx,14,H-36,160,26,6,hex2rgba(s.color,.18),hex2rgba(s.color,.55));
+  label(ctx,s.label,14+80,H-19,s.color,12,'900');
+  label(ctx,'IN1='+s.in1+'  IN2='+s.in2+'  →  '+s.label,chipCX+100,H-19,C.mt,9,'600');
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 5 — DIFFERENTIAL DRIVE  (h=200)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_diff_drive', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const modes=[
+    {lS:180,rS:180, label:'FORWARD — equal speed both sides',   turn:0},
+    {lS:0,  rS:180, label:'TURN LEFT — right motor only',        turn:.048},
+    {lS:180,rS:0,   label:'TURN RIGHT — left motor only',        turn:-.048},
+    {lS:-180,rS:-180,label:'REVERSE — both motors backward',     turn:0},
+  ];
+  const mi=Math.floor(t*.45)%modes.length, m=modes[mi];
+  const cx=W/2,cy=H/2, cW=84,cH=46, ang=t*m.turn;
+
+  ctx.save(); ctx.translate(cx,cy); ctx.rotate(ang);
+  pill(ctx,-cW/2,-cH/2,cW,cH,8,hex2rgba(C.bl,.22),C.bl);
+  ctx.font='16px sans-serif'; ctx.textAlign='center'; ctx.fillStyle=C.bl;
+  ctx.fillText(m.lS>0&&m.rS>0?'⬆️':m.lS<0&&m.rS<0?'⬇️':m.turn<0?'↷':'↶',0,6);
+  [[-cW/2+6,-cH/2-6],[cW/2-6,-cH/2-6],[-cW/2+6,cH/2+6],[cW/2-6,cH/2+6]].forEach(([wx,wy])=>{
+    ctx.fillStyle=C.sf2; ctx.strokeStyle=C.br; ctx.lineWidth=1;
+    ctx.fillRect(wx-5,wy-3,10,7); ctx.strokeRect(wx-5,wy-3,10,7);
+  });
+  ctx.restore();
+
+  label(ctx,'Left:',  cx-112,cy-12,C.mt,9,'600');
+  label(ctx,m.lS.toString(),  cx-112,cy+8,m.lS>0?C.gn:m.lS<0?C.re:C.mt,15,'900');
+  label(ctx,'Right:', cx+112,cy-12,C.mt,9,'600');
+  label(ctx,m.rS.toString(), cx+112,cy+8,m.rS>0?C.gn:m.rS<0?C.re:C.mt,15,'900');
+
+  pill(ctx,14,H-36,W-28,26,5,hex2rgba(C.bl,.14),hex2rgba(C.bl,.45));
+  label(ctx,m.label,W/2,H-19,C.bl,11,'700');
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 5 — OBSTACLE AVOIDANCE  (h=220)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_avoid', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const st=t%5.5;
+  const si=st<2.2?0:st<2.8?1:st<3.8?2:3;
+  const states=[
+    {label:'FORWARD',     sub:'ping() > 20cm',     color:C.gn, icon:'⬆️'},
+    {label:'STOP',        sub:'obstacle detected!', color:C.re, icon:'🛑'},
+    {label:'REVERSE',     sub:'delay(400ms)',       color:C.or, icon:'⬇️'},
+    {label:'RANDOM TURN', sub:'random(300–700ms)', color:C.ye, icon:'↩️'},
+  ];
+  const bW=168,bH=70,bG=12,totW=states.length*bW+(states.length-1)*bG;
+  const bX0=(W-totW)/2, bY=24;
+
+  states.forEach((s,i)=>{
+    const active=i===si, bx=bX0+i*(bW+bG);
+    pill(ctx,bx,bY,bW,bH,9,hex2rgba(s.color,active?.26:.06),hex2rgba(s.color,active?.9:.25));
+    if(active){ ctx.strokeStyle=hex2rgba(s.color,.6+.4*Math.sin(t*5)); ctx.lineWidth=2; ctx.strokeRect(bx-2,bY-2,bW+4,bH+4); }
+    ctx.font='18px sans-serif'; ctx.textAlign='center'; ctx.fillText(s.icon,bx+bW/2,bY+28);
+    label(ctx,s.label,bx+bW/2,bY+46,active?s.color:C.mt,11,'900');
+    label(ctx,s.sub,  bx+bW/2,bY+62,active?s.color:C.mt, 9,'600');
+    if(i<states.length-1){ ctx.fillStyle=C.mt; ctx.font='bold 14px sans-serif'; ctx.textAlign='center'; ctx.fillText('→',bx+bW+bG/2,bY+bH/2+5); }
+  });
+
+  const cur=states[si];
+  pill(ctx,14,H-42,W-28,32,7,hex2rgba(cur.color,.16),cur.color);
+  label(ctx,'Robot state: '+cur.label+' — '+cur.sub,W/2,H-22,cur.color,12,'800');
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 6 — IOT DATA FLOW  (h=220)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_iot_flow', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const nodes=[
+    {label:'ESP32\n+DHT11',    color:C.te,icon:'🌡️'},
+    {label:'WiFi\nRouter',     color:C.bl,icon:'📶'},
+    {label:'Internet\nCloud',  color:C.pu,icon:'☁️'},
+    {label:'ThingSpeak\nServer',color:C.or,icon:'📊'},
+    {label:'Your\nPhone',      color:C.gn,icon:'📱'},
+  ];
+  const nr=32,ny=100,mg=54, sX=(W-mg*2)/(nodes.length-1);
+  nodes.forEach((n,i)=>{ n.x=mg+i*sX; });
+
+  nodes.forEach((n,i)=>{
+    if(i<nodes.length-1){
+      ctx.strokeStyle=hex2rgba(C.mt,.28); ctx.lineWidth=2; ctx.setLineDash([5,6]);
+      ctx.beginPath(); ctx.moveTo(n.x+nr+2,ny); ctx.lineTo(nodes[i+1].x-nr-2,ny); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  });
+
+  const totX=nodes[nodes.length-1].x-nodes[0].x, pkt=((t*.22)%1);
+  const pkX=nodes[0].x+pkt*totX;
+  const pg=ctx.createRadialGradient(pkX,ny,2,pkX,ny,12);
+  pg.addColorStop(0,'rgba(255,224,51,.95)'); pg.addColorStop(1,'rgba(255,224,51,0)');
+  ctx.beginPath(); ctx.arc(pkX,ny,12,0,Math.PI*2); ctx.fillStyle=pg; ctx.fill();
+
+  nodes.forEach(n=>{
+    ctx.beginPath(); ctx.arc(n.x,ny,nr,0,Math.PI*2);
+    ctx.fillStyle=hex2rgba(n.color,.16); ctx.fill(); ctx.strokeStyle=n.color; ctx.lineWidth=2; ctx.stroke();
+    ctx.font='18px sans-serif'; ctx.textAlign='center'; ctx.fillText(n.icon,n.x,ny+7);
+    n.label.split('\n').forEach((l,i)=>label(ctx,l,n.x,ny+nr+18+(i*15),n.color,9,'800'));
+  });
+  label(ctx,'Data packet travels: Device → Router → Internet → ThingSpeak → Your phone',W/2,H-10,C.mt,10,'600');
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 6 — WIFI HANDSHAKE  (h=200)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_wifi', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const steps=['WiFi.begin(…)','Sending auth…','Router verifying…','IP assigned!','✅ WL_CONNECTED'];
+  const phase=Math.floor((t*.65)%steps.length);
+
+  pill(ctx,12,H/2-34,116,68,9,hex2rgba(C.pu,.14),C.pu);
+  label(ctx,'ESP32',  70,H/2-12,C.pu,13,'900');
+  mono(ctx,phase>=4?'CONNECTED':'wait…',70,H/2+10,phase>=4?C.gn:C.mt,10);
+
+  pill(ctx,W-128,H/2-34,116,68,9,hex2rgba(C.bl,.14),C.bl);
+  label(ctx,'WiFi Router',W-70,H/2-12,C.bl,13,'900');
+  for(let i=0;i<4;i++){
+    const r=22+i*15, wave=(t*.55+i*.22)%1;
+    ctx.strokeStyle=`rgba(74,158,255,${(.6-i*.12)*wave})`; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.arc(W-70,H/2,r,-Math.PI*.72,Math.PI*.72); ctx.stroke();
+  }
+
+  const saX=140,saW=W-280;
+  steps.forEach((s,i)=>{
+    const sx=saX+i*(saW/(steps.length-1)), done=i<=phase, active=i===phase;
+    ctx.beginPath(); ctx.arc(sx,H/2,active?10:7,0,Math.PI*2);
+    ctx.fillStyle=done?(active?C.gn:hex2rgba(C.gn,.6)):C.mt; ctx.fill();
+    if(i<steps.length-1){
+      const nx=saX+(i+1)*(saW/(steps.length-1));
+      ctx.strokeStyle=hex2rgba(i<phase?C.gn:C.mt,.4); ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(sx+10,H/2); ctx.lineTo(nx-10,H/2); ctx.stroke();
+    }
+    label(ctx,s,sx,H/2+(active?30:26),done?C.gn:C.mt,active?10:8,'700');
+  });
+  label(ctx,'WiFi connection: 5 steps from power-on to online',W/2,16,C.mt,10,'600');
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 6 — TWO-WAY IOT  (h=210)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_twoway', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const nr=36,ny=H/2;
+  const nodes=[
+    {x:100,  label:'ESP32\n+Sensors', color:C.te,icon:'🌡️'},
+    {x:W/2,  label:'ThingSpeak\nCloud',color:C.pu,icon:'☁️'},
+    {x:W-100,label:'Your\nBrowser',   color:C.or,icon:'💻'},
+  ];
+
+  const upY=ny-26,dnY=ny+26;
+  [[nodes[0],nodes[1]],[nodes[1],nodes[2]]].forEach(([a,b])=>{
+    ctx.strokeStyle=hex2rgba(C.te,.25); ctx.lineWidth=1.5; ctx.setLineDash([4,5]);
+    ctx.beginPath(); ctx.moveTo(a.x+nr,upY); ctx.lineTo(b.x-nr,upY); ctx.stroke();
+    ctx.strokeStyle=hex2rgba(C.or,.25);
+    ctx.beginPath(); ctx.moveTo(b.x-nr,dnY); ctx.lineTo(a.x+nr,dnY); ctx.stroke();
+    ctx.setLineDash([]);
+  });
+
+  const upP=((t*.38)%1), totX=nodes[nodes.length-1].x-nodes[0].x;
+  ctx.beginPath(); ctx.arc(nodes[0].x+nr+upP*(totX-2*nr),upY,8,0,Math.PI*2); ctx.fillStyle=C.te; ctx.fill();
+  const dnP=((t*.38+.5)%1);
+  ctx.beginPath(); ctx.arc(nodes[nodes.length-1].x-nr-dnP*(totX-2*nr),dnY,8,0,Math.PI*2); ctx.fillStyle=C.or; ctx.fill();
+
+  label(ctx,'↑ sensor data upload',  W/2,upY-16,C.te, 9,'700');
+  label(ctx,'↓ commands (LED on/off)',W/2,dnY+20,C.or, 9,'700');
+
+  nodes.forEach(n=>{
+    ctx.beginPath(); ctx.arc(n.x,ny,nr,0,Math.PI*2);
+    ctx.fillStyle=hex2rgba(n.color,.16); ctx.fill(); ctx.strokeStyle=n.color; ctx.lineWidth=2; ctx.stroke();
+    ctx.font='20px sans-serif'; ctx.textAlign='center'; ctx.fillText(n.icon,n.x,ny+8);
+    n.label.split('\n').forEach((l,i)=>label(ctx,l,n.x,ny+nr+18+(i*15),n.color,10,'800'));
+  });
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 7 — PROJECT IDEAS  (h=280)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_projects', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const cx=W/2,cy=H/2+14;
+  const projects=[
+    {label:'🌿 Smart Plant',  days:'Days 1,3,6',color:C.gn, baseA:0},
+    {label:'🔭 Radar Robot', days:'Days 4,5,6',color:C.te, baseA:Math.PI*.4},
+    {label:'🌦️ Weather Stn', days:'Days 1,3,6',color:C.bl, baseA:Math.PI*.8},
+    {label:'🚗 IoT Car',      days:'Days 5,6',  color:C.or, baseA:Math.PI*1.2},
+    {label:'💡 Your Idea!',   days:'Any combo', color:C.ye, baseA:Math.PI*1.6},
+  ];
+
+  // Hub
+  ctx.beginPath(); ctx.arc(cx,cy,36,0,Math.PI*2);
+  ctx.fillStyle=hex2rgba(C.gn,.18); ctx.fill(); ctx.strokeStyle=C.gn; ctx.lineWidth=2; ctx.stroke();
+  label(ctx,'PROJECT',cx,cy-4, C.gn,9,'900');
+  label(ctx,'IDEAS',  cx,cy+10,C.gn,9,'900');
+
+  projects.forEach((p)=>{
+    const angle=p.baseA+t*.28;
+    const px=cx+Math.cos(angle)*148, py=cy+Math.sin(angle)*92;
+    ctx.strokeStyle=hex2rgba(p.color,.18); ctx.lineWidth=1; ctx.setLineDash([3,5]);
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(px,py); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(px,py,28,0,Math.PI*2);
+    ctx.fillStyle=hex2rgba(p.color,.18); ctx.fill(); ctx.strokeStyle=p.color; ctx.lineWidth=1.5; ctx.stroke();
+    const side=px>cx?1:-1;
+    ctx.textAlign=side>0?'left':'right';
+    const lx=px+side*(30+4);
+    ctx.fillStyle=p.color; ctx.font='bold 10px Nunito,sans-serif'; ctx.fillText(p.label,lx,py-4);
+    ctx.fillStyle=C.mt;  ctx.font='9px Nunito,sans-serif';          ctx.fillText(p.days, lx,py+10);
+    ctx.textAlign='center';
+  });
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 7 — DEBUG FLOWCHART  (h=240)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_debug', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const steps=[
+    {label:'Problem!',       sub:'Something wrong',     color:C.re,icon:'😟'},
+    {label:'Power',          sub:'Board on? USB?',       color:C.ye,icon:'🔌'},
+    {label:'Serial Monitor', sub:'Any error messages?',  color:C.or,icon:'📺'},
+    {label:'Wiring',         sub:'Right pin? Right dir?',color:C.bl,icon:'🔧'},
+    {label:'Isolate',        sub:'Test one part',        color:C.te,icon:'🔬'},
+    {label:'Print All',      sub:'Serial.println()',     color:C.gn,icon:'✅'},
+  ];
+  const active=Math.floor(t*.7)%steps.length;
+  const ny=110, mg=42, sX=(W-mg*2)/(steps.length-1);
+
+  steps.forEach((s,i)=>{
+    const sx=mg+i*sX, isA=i===active, isD=i<active, r=isA?30:22;
+    if(i<steps.length-1){
+      const nx=mg+(i+1)*sX;
+      ctx.strokeStyle=hex2rgba(isD?C.gn:C.mt,.4); ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(sx+r,ny); ctx.lineTo(nx-22,ny); ctx.stroke();
+      ctx.fillStyle=hex2rgba(isD?C.gn:C.mt,.4);
+      ctx.beginPath(); ctx.moveTo(nx-24,ny-4); ctx.lineTo(nx-16,ny); ctx.lineTo(nx-24,ny+4); ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(sx,ny,r,0,Math.PI*2);
+    ctx.fillStyle=hex2rgba(s.color,isA?.3:isD?.16:.08); ctx.fill();
+    ctx.strokeStyle=s.color; ctx.lineWidth=isA?2.5:1.5; ctx.stroke();
+    if(isA){ ctx.strokeStyle=hex2rgba(s.color,.4+.4*Math.sin(t*5)); ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(sx,ny,r+9,0,Math.PI*2); ctx.stroke(); }
+    ctx.font=(isA?18:13)+'px sans-serif'; ctx.textAlign='center'; ctx.fillText(s.icon,sx,ny+6);
+    label(ctx,s.label,sx,ny-r-14,isA?s.color:isD?hex2rgba(s.color,.7):C.mt,isA?10:9,'800');
+    label(ctx,s.sub,  sx,ny+r+16,isA?s.color:C.mt,isA?9:8,'600');
+  });
+  label(ctx,'Never guess — isolate and test one thing at a time, always in order',W/2,H-10,C.mt,10,'600');
+});
+
+/* ═══════════════════════════════════════════════════════════
+   DAY 7 — WEEK TIMELINE  (h=200)
+═══════════════════════════════════════════════════════════ */
+regAnim('anim_timeline', (ctx,W,H,t)=>{
+  ctx.fillStyle=C.sf; ctx.fillRect(0,0,W,H);
+  const days=[
+    {label:'Day 1',sub:'Electronics',color:C.ye,icon:'⚡'},
+    {label:'Day 2',sub:'Python',     color:C.or,icon:'🐍'},
+    {label:'Day 3',sub:'Sensors',    color:C.pk,icon:'📡'},
+    {label:'Day 4',sub:'Motors',     color:C.te,icon:'✋'},
+    {label:'Day 5',sub:'Robot Car',  color:C.bl,icon:'🚗'},
+    {label:'Day 6',sub:'IoT',        color:C.pu,icon:'🌐'},
+    {label:'Day 7',sub:'Project!',   color:C.gn,icon:'🏆'},
+  ];
+  const ny=100, mg=46, sX=(W-mg*2)/(days.length-1);
+  const rev=Math.min(days.length,Math.floor((t%9)*.9)+1);
+
+  ctx.strokeStyle=hex2rgba(C.mt,.25); ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(mg,ny); ctx.lineTo(W-mg,ny); ctx.stroke();
+  if(rev>1){
+    ctx.strokeStyle=C.gn; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(mg,ny); ctx.lineTo(mg+(rev-1)*sX,ny); ctx.stroke();
+  }
+
+  days.forEach((d,i)=>{
+    const dx=mg+i*sX, rev2=i<rev, active=i===rev-1, r=active?20:14;
+    ctx.beginPath(); ctx.arc(dx,ny,r,0,Math.PI*2);
+    ctx.fillStyle=hex2rgba(d.color,rev2?.28:.07); ctx.fill();
+    ctx.strokeStyle=d.color; ctx.lineWidth=rev2?2.5:1; ctx.stroke();
+    if(rev2){ ctx.font=(active?16:13)+'px sans-serif'; ctx.textAlign='center'; ctx.fillText(d.icon,dx,ny+6); }
+    if(active){ ctx.strokeStyle=hex2rgba(d.color,.4+.4*Math.sin(t*4)); ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(dx,ny,r+8,0,Math.PI*2); ctx.stroke(); }
+    label(ctx,d.label,dx,ny-r-14,rev2?d.color:hex2rgba(C.mt,.4),active?11:9,'800');
+    label(ctx,d.sub,  dx,ny+r+16,rev2?d.color:hex2rgba(C.mt,.4),active?10:8,'700');
+  });
+  label(ctx,'Zero experience → internet-connected robots in 7 days 🚀',W/2,H-10,C.mt,10,'600');
+});
+
+window.addEventListener('load', () => {
+  startVisibleAnims();
+});
+</script>
+</body>
+</html>
